@@ -1,4 +1,18 @@
-# CivicFix Pakistan
+<div align="center">
+
+# 🏙️ CivicFix Pakistan
+
+### Municipal complaint management for Pakistani cities — report, track, resolve
+
+![C++17](https://img.shields.io/badge/C%2B%2B-17-18324D?style=for-the-badge)
+![React](https://img.shields.io/badge/React-18-149ECA&logo=react&logoColor=white?style=for-the-badge)
+![SQLite](https://img.shields.io/badge/SQLite-0B756F&logo=sqlite&logoColor=white?style=for-the-badge)
+![FastAPI](https://img.shields.io/badge/FastAPI-ML_routing-009688&logo=fastapi&logoColor=white?style=for-the-badge)
+[![License MIT](https://img.shields.io/badge/License-MIT-AC592E?style=for-the-badge)](LICENSE)
+
+</div>
+
+---
 
 A complete municipal complaint management system for Pakistani cities.
 Citizens report civic problems — garbage, broken roads, water shortages,
@@ -276,3 +290,15 @@ a hosted deployment — see `documentation/DEPLOYMENT.md`. The photo
 categorisation is a general-purpose image classifier used as a
 routing hint, not a model trained on civic photos, so low-confidence
 results are flagged for a human to check.
+
+
+---
+
+## 📜 License
+
+This project is released under the **[MIT License](LICENSE)**.
+
+You are welcome to use, copy, modify and share this project — **but credit is
+required**: the copyright notice **"Copyright (c) 2026 Abdul Rafay Awan"** and the
+license notice must be included in all copies or substantial portions of the
+software. Please also link back to this repository when you build on it.
