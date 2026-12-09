@@ -92,7 +92,7 @@ directly.
 ## Project structure
 
 ```
-CIvicFix-Pakistan/
+CivicFix-Pakistan/
 ├── backend-cpp/
 │   ├── Include/              # Models and the database layer
 │   ├── src/server.cpp        # REST API server
