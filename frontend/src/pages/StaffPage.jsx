@@ -11,7 +11,7 @@ import Feedback from '../components/Feedback.jsx'
 // cards repeating the same complaint.
 const PAGE_SIZE = 10
 
-export default function StaffPage({ currentUser = null, areas = [], users = [] }) {
+export default function StaffPage({ currentUser = null, areas = [], users = [], urdu = false }) {
   const [queue, setQueue] = useState([])
   const [active, setActive] = useState([])
   const [myAssignments, setMyAssignments] = useState(undefined) // undefined = loading, null = endpoint unavailable
@@ -47,6 +47,11 @@ export default function StaffPage({ currentUser = null, areas = [], users = [] }
   const pageItems = filteredActive.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
   const byStatus = {}
   active.forEach((c) => { byStatus[c.status] = (byStatus[c.status] || 0) + 1 })
+  const DAY = 86400000
+  const ageDays = (c) => Math.max(0, Math.floor((Date.now() - new Date(String(c.createdAt).replace(' ', 'T')).getTime()) / DAY))
+  const highPriority = active.filter((c) => c.priorityScore >= 4).length
+  const mine = Array.isArray(myAssignments) ? myAssignments.length : null
+  const firstName = String(currentUser?.fullName || '').split(' ')[0]
 
   const skeleton = (
     <div className="skeleton-list" aria-busy="true" aria-label="Loading">
@@ -58,12 +63,28 @@ export default function StaffPage({ currentUser = null, areas = [], users = [] }
     <>
       <Feedback error={error} message="" />
 
-      <div className="stat-grid mb-16">
-        <div className="stat"><div className="stat-icon green" aria-hidden="true">📋</div><div><strong>{queue.length}</strong><span>In the queue</span></div></div>
-        <div className="stat"><div className="stat-icon amber" aria-hidden="true">⏳</div><div><strong>{active.length}</strong><span>Active complaints</span></div></div>
-        {Object.entries(byStatus).map(([s, n]) => (
-          <div className="stat" key={s}><div className="stat-icon slate" aria-hidden="true">🕐</div><div><strong>{n}</strong><span>{s}</span></div></div>
-        ))}
+      <section className="hero" aria-label="Staff work queue">
+        <div>
+          <h1>{urdu ? 'آپ کی ورک قطار' : `Your work queue${firstName ? `, ${firstName}` : ''}`}</h1>
+          <p>Oldest first, highest priority flagged. Open a record to post field notes and follow its history.</p>
+          <p className="urdu-line" dir="rtl" lang="ur">آپ کی شکایت، ہماری ذمہ داری</p>
+          <div className="cta">
+            <button type="button" className="btn light" onClick={() => document.getElementById('work-queue-card')?.scrollIntoView({ behavior: 'smooth' })}>Go to queue</button>
+            <button type="button" className="btn outline" onClick={load}>Refresh</button>
+          </div>
+        </div>
+        <div className="hero-stats">
+          <div><b>{queue.length}</b><span>In queue</span></div>
+          <div><b>{mine ?? '—'}</b><span>Assigned to you</span></div>
+          <div><b>{highPriority}</b><span>High priority</span></div>
+        </div>
+      </section>
+
+      <div className="stat-grid">
+        <div className="stat kpi-accent"><div className="label"><span>{urdu ? 'قطار میں' : 'In the queue'}</span></div><strong>{queue.length}</strong><span className="sub">waiting, oldest first</span></div>
+        <div className="stat kpi-accent green"><div className="label"><span>{urdu ? 'میرے سپرد' : 'Assigned to you'}</span></div><strong>{mine ?? '—'}</strong><span className="sub">{mine === null ? 'assignment list unavailable' : 'from your admin'}</span></div>
+        <div className="stat kpi-accent"><div className="label"><span>{urdu ? 'فعال شکایات' : 'Active complaints'}</span></div><strong>{active.length}</strong><span className="sub">not resolved or rejected</span></div>
+        <div className="stat kpi-accent red"><div className="label"><span>{urdu ? 'زیادہ ترجیح' : 'High priority'}</span></div><strong>{highPriority}</strong><span className="sub">P4–P5 still open</span></div>
       </div>
 
       <div className="card mb-16" id="my-assignments-card">
@@ -71,7 +92,7 @@ export default function StaffPage({ currentUser = null, areas = [], users = [] }
         {myAssignments === undefined && loading ? skeleton : myAssignments === null ? (
           <p className="small">These are all open complaints for your city. Assignment to individual staff is coming soon.</p>
         ) : myAssignments.length === 0 ? (
-          <EmptyState icon="📭" title="No complaints assigned to you yet" hint="New assignments from an admin will appear here." />
+          <EmptyState stamp title="No complaints assigned to you yet" hint="New assignments from an admin will appear here." />
         ) : (
           <div className="table-wrap">
             <table>
@@ -105,7 +126,7 @@ export default function StaffPage({ currentUser = null, areas = [], users = [] }
         </div>
         <p className="small">Oldest first — work through them in order.</p>
         {loading ? skeleton : filteredQueue.length === 0 ? (
-          <EmptyState icon="📭" title={search ? 'No complaints match this search' : 'No active complaints in the queue'} hint={search ? 'Try a different search.' : 'New complaints will appear here.'} />
+          <EmptyState stamp title={search ? 'No complaints match this search' : 'No active complaints in the queue'} hint={search ? 'Try a different search.' : 'New complaints will appear here.'} />
         ) : (
           <ol className="queue-list">
             {filteredQueue.map((c, i) => (
@@ -119,6 +140,8 @@ export default function StaffPage({ currentUser = null, areas = [], users = [] }
                     {c.category} · {areaName(areas, c.areaId)}
                   </span>
                 </div>
+                <span className={`age-pill ${ageDays(c) >= 7 ? 'old' : ''}`} style={{ marginLeft: 'auto' }}>{ageDays(c)}d old</span>
+                <button className="secondary small" onClick={() => setSelected(c)}>View</button>
               </li>
             ))}
           </ol>
@@ -127,8 +150,15 @@ export default function StaffPage({ currentUser = null, areas = [], users = [] }
 
       <div className="card" id="active-complaints-card">
         <h2>Active complaints ({filteredActive.length})</h2>
+        {Object.keys(byStatus).length > 0 && (
+          <p className="row-actions" style={{ margin: '8px 0 14px' }}>
+            {Object.entries(byStatus).map(([st, n]) => (
+              <span key={st} className={statusClass(st)}>{st} · {n}</span>
+            ))}
+          </p>
+        )}
         {loading ? skeleton : filteredActive.length === 0 ? (
-          <EmptyState icon="📭" title={search ? 'No active complaints match this search' : 'No active complaints'} hint={search ? 'Try a different search.' : 'Complaints that are not resolved or rejected will appear here.'} />
+          <EmptyState stamp title={search ? 'No active complaints match this search' : 'No active complaints'} hint={search ? 'Try a different search.' : 'Complaints that are not resolved or rejected will appear here.'} />
         ) : (
           <>
             <div className="table-wrap">
