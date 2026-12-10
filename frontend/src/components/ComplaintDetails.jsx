@@ -119,7 +119,7 @@ export default function ComplaintDetails({ complaint, areas = [], users = [], cu
 
       {(complaint.aiSuggestedCategory || complaint.aiImageLabel) && (
         <p className="small" style={{ background: 'var(--green-100)', borderRadius: 10, padding: '8px 10px' }}>
-          <span aria-hidden="true">🤖</span>{' '}
+          
           {complaint.aiSuggestedCategory
             ? <>Suggested category: {complaint.aiSuggestedCategory}{complaint.aiConfidence ? ` (${Math.round(complaint.aiConfidence * 100)}% sure)` : ''}. {complaint.aiSuggestedCategory !== complaint.category ? `You selected ${complaint.category} — an admin will confirm.` : ''}</>
             : 'Suggested category: none.'}

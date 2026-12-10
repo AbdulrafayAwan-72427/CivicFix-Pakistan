@@ -51,12 +51,12 @@ export default function NotificationsBell() {
     <div className="bell" ref={boxRef}>
       <button
         type="button"
-        className="secondary small bell-btn"
+        className="icon-btn bell-btn"
         onClick={() => { setOpen((o) => !o); load() }}
         aria-expanded={open}
         aria-label={unread > 0 ? `${unread} unread notifications` : 'Notifications'}
       >
-        <span aria-hidden="true">🔔</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
         {unread > 0 && <span className="bell-badge">{unread}</span>}
       </button>
       {open && (
