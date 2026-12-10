@@ -358,6 +358,9 @@ html[data-theme="night"] .tstep b { color: var(--ink); }
 .queue-num { width: 30px; height: 30px; border-radius: 50%; flex: none; background: var(--bottle); color: #f3e9cf; display: grid; place-items: center; font-weight: 800; font-size: .85rem; }
 .queue-item strong { display: block; }
 .queue-item span { color: var(--muted); font-size: .9rem; }
+.queue-item .queue-num { color: #f3e9cf; font-size: .85rem; }
+.queue-item .age-pill { color: var(--warn); }
+.queue-item .age-pill.old { color: var(--bad); }
 .bar-row { margin-bottom: 10px; }
 .bar-head { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 4px; }
 .bar-head span:last-child { color: var(--muted); font-weight: 700; }
@@ -454,9 +457,9 @@ details p { color: var(--muted); margin: 0 0 13px; }
 .kpi-accent.green { border-top-color: var(--ok); }
 .chart-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .donut-wrap { flex: none; text-align: center; }
-.donut-center { font-family: var(--serif); font-size: 1.5rem; fill: var(--bottle); font-weight: 700; }
+.donut-center { font-family: var(--serif); font-size: 7.5px; fill: var(--bottle); font-weight: 700; }
 html[data-theme="night"] .donut-center { fill: var(--ink); }
-.donut-sub { font-size: .62rem; fill: var(--muted); letter-spacing: .08em; }
+.donut-sub { font-size: 2.7px; fill: var(--muted); letter-spacing: .08em; }
 .legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 180px; }
 .legend li { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font-size: .95rem; }
 .legend li:last-child { border-bottom: 0; }
