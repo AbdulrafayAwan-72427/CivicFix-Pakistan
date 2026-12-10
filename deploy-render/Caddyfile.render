@@ -1,0 +1,21 @@
+# Render free tier: Caddy is the only public listener, on $PORT
+# (Render injects it; 10000 is the documented default). HTTPS is
+# terminated by Render in front of this, so plain HTTP here is
+# correct — do not add a domain/TLS block for Render.
+:{$PORT:10000} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	handle /uploads/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,34 @@
+# CivicFix Pakistan — Render free tier (Blueprint).
+# This file goes in the REPO ROOT. Everything else lives in
+# deploy-render/. Passwords are sync:false — Render prompts for
+# them in the dashboard; they are never stored in git.
+services:
+  - type: web
+    name: civicfix-pakistan
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy-render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/ready
+    envVars:
+      # Known demo passwords (admin123 etc.) must never work on
+      # the public URL.
+      - key: CIVICFIX_DEMO_SEED
+        value: "0"
+      # No ML service in this demo deploy (512 MB limit). The API
+      # saves complaints with empty AI fields when ML is down.
+      - key: CIVICFIX_ML_URL
+        value: http://127.0.0.1:8000
+      # First Admin, created by deploy-render/bootstrap_users.py
+      # on every fresh (ephemeral) database. Set real values in
+      # the Render dashboard.
+      - key: CIVICFIX_ADMIN_EMAIL
+        sync: false
+      - key: CIVICFIX_ADMIN_PASSWORD
+        sync: false
+      # Optional demo Citizen so portfolio visitors can log in
+      # without registering. Leave unset to disable.
+      - key: CIVICFIX_DEMO_CITIZEN_EMAIL
+        sync: false
+      - key: CIVICFIX_DEMO_CITIZEN_PASSWORD
+        sync: false
