@@ -491,6 +491,23 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
               ))}
             </ul>
           </section>
+          <section className="card" aria-labelledby="how-h">
+          <h2 id="how-h">How CivicFix Works</h2>
+          <p className="hint">Four steps, every one written in the ledger.</p>
+          <div className="steps-4" style={{ gridTemplateColumns: '1fr 1fr', gap: '16px 6px' }}>
+            {[
+              ['Report', 'Pin the place, add a photo. Two minutes, no office visit.'],
+              ['Get your code', 'A tracking code is issued at once — your receipt.'],
+              ['Team assigned', 'The right department gets it and works the queue.'],
+              ['Verify & close', 'Status history and notes stay on the record.'],
+            ].map(([title, text], i) => (
+              <div className="fstep" key={title}>
+                <div className="n" aria-hidden="true">{i + 1}</div>
+                <b>{title}</b><span>{text}</span>
+              </div>
+            ))}
+          </div>
+          </section>
         </div>
       </div>
 
@@ -586,23 +603,6 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
       </section>
 
       <div className="grid-2">
-        <section className="card" aria-labelledby="how-h">
-          <h2 id="how-h">How CivicFix Works</h2>
-          <p className="hint">Four steps, every one written in the ledger.</p>
-          <div className="steps-4">
-            {[
-              ['Report', 'Pin the place, add a photo. Two minutes, no office visit.'],
-              ['Get your code', 'A tracking code is issued at once — your receipt.'],
-              ['Team assigned', 'The right department gets it and works the queue.'],
-              ['Verify & close', 'Status history and notes stay on the record.'],
-            ].map(([title, text], i) => (
-              <div className="fstep" key={title}>
-                <div className="n" aria-hidden="true">{i + 1}</div>
-                <b>{title}</b><span>{text}</span>
-              </div>
-            ))}
-          </div>
-        </section>
         <section className="card" aria-labelledby="faq-h">
           <h2 id="faq-h">Common Questions</h2>
           <p className="hint">Straight answers, no office rounds.</p>
@@ -623,8 +623,6 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
             <p>Never. The public lookup shows only the tracking code, status and last update.</p>
           </details>
         </section>
-      </div>
-
       {myResolved.length > 0 && (
         <section className="card" aria-labelledby="recent-h">
           <h2 id="recent-h">Recently Resolved on Your Record</h2>
@@ -646,6 +644,7 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
           </ul>
         </section>
       )}
+      </div>
     </>
   )
 }
