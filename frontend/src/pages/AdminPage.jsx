@@ -14,7 +14,7 @@ import MapPicker from '../components/MapPicker.jsx'
 const PAGE_SIZE = 10
 const SECTIONS = [['overview', 'Overview'], ['complaints', 'Complaints'], ['team', 'Team'], ['actions', 'Actions']]
 
-export default function AdminPage({ currentUser, users, areas = [], onUsersChanged, section = 'overview', onSectionChange }) {
+export default function AdminPage({ currentUser, users, areas = [], onUsersChanged, section = 'overview', onSectionChange, urdu = false }) {
   const [ownSection, setOwnSection] = useState('overview')
   const activeSection = onSectionChange ? section : ownSection
   const changeSection = onSectionChange || setOwnSection
@@ -273,6 +273,44 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
     count: allComplaints.filter((c) => c.areaId === a.id).length,
   })).filter((a) => a.count > 0)
 
+
+  // Phase 2 derived views — every number below is computed from
+  // complaints/actions the API already returned. No SLA deadline
+  // exists in the API, so "oldest open" is shown by real age, and
+  // category response time is the median created→last-update span
+  // of RESOLVED complaints, labelled as such.
+  const DAY = 86400000
+  const ageDays = (c) => Math.max(0, Math.floor((Date.now() - new Date(String(c.createdAt).replace(' ', 'T')).getTime()) / DAY))
+  const oldestOpen = [...open].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).slice(0, 5)
+  const queueTop = [...open].sort((a, b) => b.priorityScore - a.priorityScore || String(a.createdAt).localeCompare(String(b.createdAt))).slice(0, 8)
+  const catEntries = stats ? Object.entries(stats.byCategory).filter(([, v]) => v > 0) : []
+  const DONUT_COLORS = ['#173f35', '#b98a2f', '#2456a6', '#ae402b', '#2e7d63', '#6b5b95']
+  let donutAcc = 0
+  const donutSegs = catEntries.map(([k, v], i) => {
+    const frac = total ? v / total : 0
+    const seg = { k, v, color: DONUT_COLORS[i % DONUT_COLORS.length], start: donutAcc, frac }
+    donutAcc += frac
+    return seg
+  })
+  const medianClose = CATEGORIES.map((cat) => {
+    const spans = allComplaints
+      .filter((c) => c.category === cat && c.status === 'Resolved')
+      .map((c) => (new Date(String(c.updatedAt).replace(' ', 'T')) - new Date(String(c.createdAt).replace(' ', 'T'))) / DAY)
+      .filter((d) => Number.isFinite(d) && d >= 0)
+      .sort((a, b) => a - b)
+    if (!spans.length) return null
+    const mid = Math.floor(spans.length / 2)
+    const med = spans.length % 2 ? spans[mid] : (spans[mid - 1] + spans[mid]) / 2
+    return { cat, days: med, n: spans.length }
+  }).filter(Boolean).sort((a, b) => b.days - a.days)
+  const maxAreaCount = Math.max(1, ...byArea.map((a) => a.count))
+  const staffLoad = staffUsers.map((u) => ({
+    ...u,
+    openInArea: open.filter((c) => c.areaId === u.areaId).length,
+  })).sort((a, b) => b.openInArea - a.openInArea)
+  const maxLoad = Math.max(1, ...staffLoad.map((u) => u.openInArea))
+  const firstName = String(currentUser?.fullName || '').split(' ')[0]
+
   const skeleton = (
     <div className="skeleton-list" aria-busy="true" aria-label="Loading">
       <div className="skeleton-row" /><div className="skeleton-row" /><div className="skeleton-row" />
@@ -292,101 +330,158 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
 
       {activeSection === 'overview' && (
         <>
-          <div className="attention-grid mb-16">
-            <div className="attention">
-              <h4><span aria-hidden="true">⚠️</span> Needs review</h4>
-              <strong>{awaitingReview}</strong>
-              <p>Submitted complaints waiting for a first decision.</p>
+          <section className="hero" aria-label="Operations overview">
+            <div>
+              <h1>{urdu ? 'آپریشنز کا جائزہ' : `Operations overview${firstName ? `, ${firstName}` : ''}`}</h1>
+              <p>Every open case in the city ledger — what needs review, what is ageing, and who carries the load.</p>
+              <p className="urdu-line" dir="rtl" lang="ur">آپ کی شکایت، ہماری ذمہ داری</p>
+              <div className="cta">
+                <button type="button" className="btn light" onClick={() => changeSection('complaints')}>Manage complaints</button>
+                <button type="button" className="btn outline" onClick={() => changeSection('actions')}>Admin actions</button>
+              </div>
             </div>
-            <div className="attention">
-              <h4><span aria-hidden="true">🔥</span> High-priority open</h4>
-              <strong>{highPriorityOpen}</strong>
-              <p><span className="pill-priority p4">P4</span> <span className="pill-priority p5">P5</span> open complaints, not resolved or rejected yet.</p>
+            <div className="hero-stats">
+              <div><b>{open.length}</b><span>Open now</span></div>
+              <div><b>{awaitingReview}</b><span>Needs review</span></div>
+              <div><b>{highPriorityOpen}</b><span>High priority</span></div>
             </div>
-            <div className="attention">
-              <h4><span aria-hidden="true">🕐</span> In progress</h4>
-              <strong>{inProgress}</strong>
-              <p>Complaints currently being worked on.</p>
-            </div>
-          </div>
+          </section>
 
           {stats ? (
-            <div className="stat-grid mb-16">
-              <div className="stat"><div className="stat-icon slate" aria-hidden="true">📋</div><div><strong>{stats.totalComplaints}</strong><span>Total complaints (all time)</span></div></div>
-              <div className="stat"><div className="stat-icon green" aria-hidden="true">✅</div><div><strong>{stats.resolvedComplaints}</strong><span>Resolved (all time)</span></div></div>
-              <div className="stat"><div className="stat-icon amber" aria-hidden="true">⏳</div><div><strong>{stats.pendingComplaints}</strong><span>Pending</span></div></div>
-              <div className="stat"><div className="stat-icon green" aria-hidden="true">📈</div><div><strong>{resolutionRate(stats)}%</strong><span>Resolution rate (all time)</span></div></div>
-              <div className="stat"><div className="stat-icon slate" aria-hidden="true">👥</div><div><strong>{stats.totalUsers}</strong><span>Users</span></div></div>
-              <div className="stat"><div className="stat-icon slate" aria-hidden="true">📍</div><div><strong>{stats.totalAreas}</strong><span>Areas</span></div></div>
+            <div className="stat-grid">
+              <div className="stat kpi-accent"><div className="label"><span>{urdu ? 'کل شکایات' : 'Total complaints'}</span></div><strong>{stats.totalComplaints}</strong><span className="sub">all time</span></div>
+              <div className="stat kpi-accent green"><div className="label"><span>{urdu ? 'حل شدہ' : 'Resolved'}</span><span className="delta">{resolutionRate(stats)}%</span></div><strong>{stats.resolvedComplaints}</strong><span className="sub">resolution rate, all time</span><div className="mini-bar"><span style={{ width: `${resolutionRate(stats)}%` }} /></div></div>
+              <div className="stat kpi-accent"><div className="label"><span>{urdu ? 'زیر التوا' : 'Pending'}</span></div><strong>{stats.pendingComplaints}</strong><span className="sub">{inProgress} in progress now</span></div>
+              <div className="stat kpi-accent red"><div className="label"><span>{urdu ? 'زیادہ ترجیح' : 'High-priority open'}</span></div><strong>{highPriorityOpen}</strong><span className="sub">P4–P5, not resolved or rejected</span></div>
             </div>
           ) : loading ? skeleton : (
-            <EmptyState icon="📊" title="Statistics unavailable" hint="Check the connection and refresh the page." />
+            <EmptyState stamp title="Statistics unavailable" hint="Check the connection and refresh the page." />
           )}
 
-          <div className="card mb-16">
-            <h2 className="mt-0">Complaints map</h2>
-            <p className="small">
-              {located.length} of {allComplaints.length} complaints have a map pin
-              (only complaints submitted with a location picked on the map). Click a pin to open that complaint.
-            </p>
-            <MapPicker
-              readOnly height={320}
-              markers={allComplaints.map((c) => ({
-                ...c,
-                onSelect: (m) => selectComplaint(m),
-              }))}
-            />
-            <details className="map-list">
-              <summary>{located.length} complaints with a location</summary>
-              <ul>
-                {located.map((c) => (
-                  <li key={c.id}>
-                    <button className="link-cell" onClick={() => selectComplaint(c)}>
-                      {c.trackingCode} — {c.title} ({Number(c.latitude).toFixed(4)}, {Number(c.longitude).toFixed(4)})
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </div>
-
           <div className="grid-2">
-            <div>
+            <div className="col">
               <div className="card">
-                <h2>By status</h2>
-                {stats ? Object.entries(stats.byStatus).map(([k, v]) => (
-                  <div className="bar-row" key={k}>
-                    <div className="bar-head"><span>{k}</span><span>{v} · {total ? Math.round((v / total) * 100) : 0}%</span></div>
-                    <div className="bar-track"><div className="bar-fill" style={{ width: `${total ? (v / total) * 100 : 0}%` }} /></div>
+                <h2>Complaints by area</h2>
+                <p className="hint">All complaints on record, per area.</p>
+                {loading && byArea.length === 0 ? skeleton : byArea.length === 0 ? (
+                  <EmptyState stamp title="No complaints yet" hint="Area counts will appear here." />
+                ) : (
+                  <div className="area-bars" role="img" aria-label={byArea.map((a) => `${a.name}: ${a.count}`).join(', ')}>
+                    {byArea.map((a) => (
+                      <div className="area-col" key={a.id}>
+                        <b>{a.count}</b>
+                        <div className="col-bar" style={{ height: `${Math.max(6, (a.count / maxAreaCount) * 96)}px` }} />
+                        <span>{a.name}</span>
+                      </div>
+                    ))}
                   </div>
-                )) : loading ? skeleton : <p className="small">Statistics unavailable.</p>}
+                )}
               </div>
               <div className="card">
-                <h2>By area</h2>
-                {byArea.length === 0 && !loading && <p className="small">No complaints yet.</p>}
-                {loading && byArea.length === 0 ? skeleton : byArea.map((a) => (
-                  <div className="bar-row" key={a.id}>
-                    <div className="bar-head"><span>{a.name}</span><span>{a.count}</span></div>
-                    <div className="bar-track"><div className="bar-fill" style={{ width: `${allComplaints.length ? (a.count / allComplaints.length) * 100 : 0}%` }} /></div>
-                  </div>
-                ))}
-                <p className="small">Counts are complaints per area. See the map above for exact locations.</p>
+                <h2>Oldest open cases</h2>
+                <p className="hint">Age since filing. The API sets no SLA deadline, so age — not an invented deadline — is what is shown.</p>
+                {oldestOpen.length === 0 && !loading ? (
+                  <EmptyState stamp title="Nothing open" hint="Every complaint on record is closed." />
+                ) : (
+                  <ul className="mini-list">
+                    {oldestOpen.map((c) => (
+                      <li key={c.id}>
+                        <div className="grow">
+                          <b><button className="link-cell" onClick={() => selectComplaint(c)}>{c.trackingCode} — {c.title}</button></b>
+                          <span>{c.category} · {areaShort(areas, c.areaId)} · filed {String(c.createdAt).slice(0, 10)}</span>
+                        </div>
+                        <span className={statusClass(c.status)}>{c.status}</span>
+                        <span className={`age-pill ${ageDays(c) >= 7 ? 'old' : ''}`}>{ageDays(c)}d old</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="card">
+                <h2>Complaints map</h2>
+                <p className="hint">
+                  {located.length} of {allComplaints.length} complaints have a map pin. Click a pin to open that complaint.
+                </p>
+                <MapPicker
+                  readOnly height={300}
+                  markers={allComplaints.map((c) => ({ ...c, onSelect: (m) => selectComplaint(m) }))}
+                />
+                <details className="map-list">
+                  <summary>{located.length} complaints with a location</summary>
+                  <ul>
+                    {located.map((c) => (
+                      <li key={c.id}>
+                        <button className="link-cell" onClick={() => selectComplaint(c)}>
+                          {c.trackingCode} — {c.title} ({Number(c.latitude).toFixed(4)}, {Number(c.longitude).toFixed(4)})
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               </div>
             </div>
-            <div>
+            <div className="col">
               <div className="card">
                 <h2>By category</h2>
-                {stats ? Object.entries(stats.byCategory).map(([k, v]) => (
-                  <div className="bar-row" key={k}>
-                    <div className="bar-head"><span>{k}</span><span>{v} · {total ? Math.round((v / total) * 100) : 0}%</span></div>
-                    <div className="bar-track"><div className={`bar-fill ${CATEGORY_COLORS[k] || 'green'}`} style={{ width: `${total ? (v / total) * 100 : 0}%` }} /></div>
+                <p className="hint">Share of all complaints on record.</p>
+                {stats && catEntries.length ? (
+                  <div className="chart-row">
+                    <div className="donut-wrap">
+                      <svg width="150" height="150" viewBox="0 0 42 42" role="img" aria-label={catEntries.map(([k, v]) => `${k}: ${v}`).join(', ')}>
+                        <circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--paper-2)" strokeWidth="5" />
+                        {donutSegs.map((seg) => (
+                          <circle key={seg.k} cx="21" cy="21" r="15.9" fill="none" stroke={seg.color} strokeWidth="5"
+                            strokeDasharray={`${Math.max(0, seg.frac * 100 - 1)} ${100 - Math.max(0, seg.frac * 100 - 1)}`}
+                            strokeDashoffset={25 - seg.start * 100} />
+                        ))}
+                        <text x="21" y="20.5" textAnchor="middle" className="donut-center">{total}</text>
+                        <text x="21" y="25.5" textAnchor="middle" className="donut-sub">TOTAL</text>
+                      </svg>
+                    </div>
+                    <ul className="legend">
+                      {donutSegs.map((seg) => (
+                        <li key={seg.k}><span className="swatch" style={{ background: seg.color }} />{seg.k}<b>{seg.v} · {total ? Math.round((seg.v / total) * 100) : 0}%</b></li>
+                      ))}
+                    </ul>
                   </div>
-                )) : loading ? skeleton : <p className="small">Statistics unavailable.</p>}
+                ) : loading ? skeleton : <p className="small">Statistics unavailable.</p>}
+              </div>
+              <div className="card">
+                <h2>Median days to close, by category</h2>
+                <p className="hint">Resolved complaints only, filing to last update. Slowest first.</p>
+                {medianClose.length === 0 ? (
+                  <p className="small">No resolved complaints yet, so there is nothing honest to average.</p>
+                ) : medianClose.map((m) => (
+                  <div className="bar-row" key={m.cat}>
+                    <div className="bar-head"><span>{m.cat}</span><span>{m.days.toFixed(1)}d · n={m.n}</span></div>
+                    <div className="bar-track"><div className="bar-fill amber" style={{ width: `${Math.min(100, (m.days / Math.max(...medianClose.map((x) => x.days), 1)) * 100)}%` }} /></div>
+                  </div>
+                ))}
+              </div>
+              <div className="card">
+                <h2>Team workload</h2>
+                <p className="hint">Open complaints in each staff member's area. Per-person assignment counts are not returned by the API.</p>
+                {staffLoad.length === 0 ? (
+                  <EmptyState stamp title="No staff members yet" hint="Add staff in the Team section." />
+                ) : (
+                  <ul className="mini-list">
+                    {staffLoad.map((u) => (
+                      <li key={u.id}>
+                        <div className="grow">
+                          <b>{u.fullName}{u.isActive === false ? ' (disabled)' : ''}</b>
+                          <span>{areaShort(areas, u.areaId)} · {u.openInArea} open in area</span>
+                          <div className="workload-bar"><span style={{ width: `${(u.openInArea / maxLoad) * 100}%` }} /></div>
+                        </div>
+                        <b>{u.openInArea}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
               <div className="card">
                 <h2>Recent activity</h2>
-                <p className="small">Recent status changes, newest first.</p>
-                <div className="timeline">
+                <p className="hint">Recent status changes, newest first.</p>
+                <div className="timeline-list">
                   {actions.slice(0, 5).map((a) => (
                     <div className="timeline-item" key={a.id}>
                       <span className="timeline-dot" />
@@ -401,6 +496,39 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="card" style={{ marginTop: 16 }}>
+            <div className="card-head">
+              <div>
+                <h2>Work queue — highest priority first</h2>
+                <p className="hint" style={{ marginBottom: 0 }}>Open complaints, P5 first, oldest first within a priority. Manage opens the full record.</p>
+              </div>
+              <button type="button" className="secondary small" onClick={() => changeSection('complaints')}>All complaints</button>
+            </div>
+            {loading && queueTop.length === 0 ? skeleton : queueTop.length === 0 ? (
+              <EmptyState stamp title="Queue is clear" hint="No open complaints right now." />
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <caption className="sr-only">Open complaints, highest priority first</caption>
+                  <thead><tr><th scope="col">Code</th><th scope="col">Complaint</th><th scope="col">Area</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Age</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+                  <tbody>
+                    {queueTop.map((c) => (
+                      <tr key={c.id}>
+                        <td className="code">{c.trackingCode}</td>
+                        <td><strong>{c.title}</strong><br /><span className="small">{c.category}</span></td>
+                        <td>{areaShort(areas, c.areaId)}</td>
+                        <td><span className={`pill-priority p${c.priorityScore}`} title={`Priority ${c.priorityScore}`}>P{c.priorityScore}</span></td>
+                        <td><span className={statusClass(c.status)}>{c.status}</span></td>
+                        <td><span className={`age-pill ${ageDays(c) >= 7 ? 'old' : ''}`}>{ageDays(c)}d</span></td>
+                        <td><button className="secondary small" onClick={() => selectComplaint(c)}>Manage</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </>
       )}
@@ -468,7 +596,7 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
                 </table>
               </div>
               {filtered.length === 0 && (
-                <EmptyState icon="🔍" title="No complaints match these filters" hint="Try clearing the search box or resetting a filter." />
+                <EmptyState stamp title="No complaints match these filters" hint="Try clearing the search box or resetting a filter." />
               )}
             </>
           )}
@@ -487,7 +615,7 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
             Add a staff member here. They appear in the assignment dropdown above and can log in with the password you set. Disabling a staff member revokes their logins immediately.
           </p>
           {staffUsers.length === 0 ? (
-            <EmptyState icon="👥" title="No staff members yet" hint="Add one below to make assignment work." />
+            <EmptyState stamp title="No staff members yet" hint="Add one below to make assignment work." />
           ) : (
             <div className="table-wrap">
               <table>
@@ -554,7 +682,7 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
             </table>
           </div>
           {actions.length === 0 && !loading && (
-            <EmptyState icon="↩️" title="No admin actions yet" hint="Status changes will appear here. Assignments are not recorded here — the backend only logs status changes." />
+            <EmptyState stamp title="No admin actions yet" hint="Status changes will appear here. Assignments are not recorded here — the backend only logs status changes." />
           )}
         </div>
       )}

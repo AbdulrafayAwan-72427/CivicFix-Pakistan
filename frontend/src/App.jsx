@@ -293,8 +293,8 @@ export default function App() {
           )}
 
           {tab === 'citizen' && <CitizenPage currentUser={currentUser} areas={areas} users={users} urdu={urdu} />}
-          {tab === 'admin' && <AdminPage currentUser={currentUser} users={users} areas={areas} onUsersChanged={reloadUsers} section={adminSection} onSectionChange={setAdminSection} />}
-          {tab === 'staff' && <StaffPage currentUser={currentUser} areas={areas} users={users} />}
+          {tab === 'admin' && <AdminPage currentUser={currentUser} users={users} areas={areas} onUsersChanged={reloadUsers} section={adminSection} onSectionChange={setAdminSection} urdu={urdu} />}
+          {tab === 'staff' && <StaffPage currentUser={currentUser} areas={areas} users={users} urdu={urdu} />}
         </main>
       </div>
 
