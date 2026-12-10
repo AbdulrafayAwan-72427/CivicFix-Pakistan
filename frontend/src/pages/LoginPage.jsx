@@ -41,16 +41,31 @@ export default function LoginPage({ onLoggedIn }) {
     }
   }
 
+  const check = (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+  )
   return (
     <div className="login-wrap">
-      <div className="card login-card">
-        <div className="brand" style={{ marginBottom: 8 }}>
-          <img className="brand-logo" src="/logo.webp" alt="CivicFix logo" />
-          <div>
-            <div className="brand-title">CivicFix</div>
-            <p>Report civic problems and track them to resolution.</p>
+      <div className="login-split">
+        <section className="login-panel" aria-label="About CivicFix Pakistan">
+          <div className="brand">
+            <div className="seal" aria-hidden="true">CF</div>
+            <div>
+              <div className="brand-title" style={{ color: '#f5f1e6' }}>CivicFix Pakistan</div>
+              <p style={{ color: '#93ac97' }}>Municipal Complaints</p>
+            </div>
           </div>
-        </div>
+          <h1>Your city, your record.</h1>
+          <p>Report a civic problem, get a tracking code, and watch every step — received to resolved.</p>
+          <p className="urdu-line" dir="rtl" lang="ur">آپ کی شکایت، ہماری ذمہ داری</p>
+          <ul>
+            <li>{check}<span>A tracking code for every report — your receipt</span></li>
+            <li>{check}<span>Status history and notes on the record, nothing hidden</span></li>
+            <li>{check}<span>Track by code any time, even without logging in</span></li>
+          </ul>
+        </section>
+        <div className="login-form-side">
+      <div className="card login-card">
         <h2 style={{ margin: '8px 0 4px' }}>{mode === 'login' ? 'Log in' : 'Create an account'}</h2>
         <p className="small" style={{ marginTop: 0 }}>
           {mode === 'login'
@@ -97,6 +112,8 @@ export default function LoginPage({ onLoggedIn }) {
             Citizen — <code>ali@example.com</code> / <code>ali123</code>
           </div>
         )}
+      </div>
+        </div>
       </div>
     </div>
   )
