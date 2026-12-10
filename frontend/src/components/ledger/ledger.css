@@ -40,25 +40,29 @@
   --gap: 8px;
   --inset: 16px;
   --section: 32px;
-  --corner: 4px;
+  --corner: 10px;
   --display: "IBM Plex Serif", Georgia, serif;
   --body: "Source Sans 3", "Segoe UI", sans-serif;
   font: 400 1rem/1.5 var(--body);
   color: var(--bottle);
-  background: var(--paper);
+  background: transparent;
   color-scheme: light;
 }
 .civic-ledger *, .civic-ledger *::before, .civic-ledger *::after { box-sizing: border-box; }
 .civic-ledger .ledger-card {
   margin: 0;
-  padding: var(--inset) 0 var(--section);
-  border-block-start: 2px solid var(--bottle);
+  padding: 22px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #ddd6c6);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(23,63,53,.06), 0 8px 24px -12px rgba(23,63,53,.18);
+  margin-block-end: 16px;
   overflow-wrap: anywhere;
 }
 .civic-ledger .ledger-title {
   margin: 0 0 var(--inset);
   color: var(--bottle);
-  font: 600 clamp(1.5rem, 3vw, 2rem)/1.2 var(--display);
+  font: 600 1.3rem/1.25 var(--display);
 }
 .civic-ledger .ledger-button, .civic-ledger .ledger-nav-item {
   min-height: 48px;
@@ -69,14 +73,14 @@
   box-shadow: none;
 }
 .civic-ledger .ledger-button {
-  background: var(--vermilion);
+  background: var(--bottle);
   border: 1px solid transparent;
   color: var(--white);
 }
-.civic-ledger .ledger-button:hover:enabled { background: var(--accent-hover); }
-.civic-ledger .ledger-button:active:enabled { background: var(--accent-active); }
+.civic-ledger .ledger-button:hover:enabled { background: #0f2e27; }
+.civic-ledger .ledger-button:active:enabled { background: #0f2e27; }
 .civic-ledger .ledger-button[data-variant="secondary"] {
-  background: var(--paper);
+  background: transparent;
   color: var(--bottle);
   border-color: var(--control-line);
 }
@@ -95,10 +99,10 @@
   width: 100%;
   min-height: 48px;
   padding: var(--gap) 12px;
-  border: 1px solid var(--control-line);
+  border: 1.5px solid var(--control-line);
   border-radius: var(--corner);
-  background: var(--paper);
-  color: var(--bottle);
+  background: var(--card, #fff);
+  color: var(--ink, #1c2420);
   font: inherit;
 }
 .civic-ledger textarea.ledger-control { min-height: 112px; resize: vertical; }
@@ -147,3 +151,11 @@
   font: 600 1.25rem/1.2 var(--display);
 }
 .civic-ledger .ledger-masthead-sub { margin: 0; color: var(--muted); font-size: .9375rem; }
+
+html[data-theme="night"] .civic-ledger {
+  --paper: #101613; --bottle: #ede9dc; --muted: #a9b4a8;
+  --rule: #2c3831; --control-line: #46554c; --wash: #1a211d;
+  --error: #f0a08c; color-scheme: dark;
+}
+html[data-theme="night"] .civic-ledger .ledger-button { background: #2e7d63; color: #fff; }
+html[data-theme="night"] .civic-ledger .ledger-button[data-variant="secondary"] { color: #8fd0ae; }
