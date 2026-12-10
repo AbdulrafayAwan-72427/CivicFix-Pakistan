@@ -79,7 +79,8 @@ describe('public tracking result (Ledger summary only)', () => {
 
     const section = trackSection()
     await waitFor(() => expect(within(section).getByText('Complaint CFX-102')).toBeTruthy())
-    expect(within(section).getByText(/Under Review/)).toBeTruthy()
+    // Status appears in the summary line and as the current timeline step.
+    expect(within(section).getAllByText(/Under Review/).length).toBeGreaterThan(0)
     expect(within(section).getByText(/last updated 2026-11-11 10:00:00/)).toBeTruthy()
     expect(within(section).getByRole('button', { name: 'Track another code' })).toBeTruthy()
   })
@@ -176,10 +177,11 @@ describe('authenticated My complaints (full details preserved)', () => {
     routeMine([FULL_COMPLAINT])
     render(<CitizenPage currentUser={CURRENT_USER} areas={AREAS} users={[]} />)
 
-    // The detail heading is "CFX-102 — Overflowing bins" in one
-    // element, so match by substring.
+    // My complaints is a table now; the full detail (with history
+    // and notes) opens from the row's View details button.
     await waitFor(() => expect(screen.getByText(/Overflowing bins/)).toBeTruthy())
-    const historyButton = screen.getByRole('button', { name: /view status history/i })
+    await user.click(screen.getByRole('button', { name: /view details/i }))
+    const historyButton = await screen.findByRole('button', { name: /view status history/i })
     expect(historyButton).toBeTruthy()
     await user.click(historyButton)
     await waitFor(() => expect(screen.getByText('Submitted → Under Review')).toBeTruthy())
@@ -271,6 +273,23 @@ describe('submit a complaint (Civic Ledger)', () => {
     expect(within(trackSection()).getByText('Submitted')).toBeTruthy()
     expect(get.mock.calls.map(([url]) => url)).toContain('/api/complaints/track/CFX-6JNQ86')
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('clears the previous receipt when a new submission starts (stale-receipt fix)', async () => {
+    const user = userEvent.setup()
+    post.mockResolvedValueOnce(CREATED)
+    render(<CitizenPage currentUser={CURRENT_USER} areas={AREAS} users={[]} />)
+    await fillAndSubmit(user)
+    await waitFor(() => expect(screen.getByText('Complaint submitted')).toBeTruthy())
+    expect(screen.getByLabelText(/your tracking code/i).value).toBe('CFX-6JNQ86')
+
+    // Second submission fails: the first code must not stay on
+    // screen looking like the result of the second attempt.
+    post.mockRejectedValueOnce(new Error('Service unavailable'))
+    await fillAndSubmit(user)
+    await waitFor(() => expect(screen.getByText('Service unavailable')).toBeTruthy())
+    expect(screen.queryByText('Complaint submitted')).toBeNull()
+    expect(screen.queryByLabelText(/your tracking code/i)).toBeNull()
   })
 
   it('keeps the form and shows the error when submit fails', async () => {
