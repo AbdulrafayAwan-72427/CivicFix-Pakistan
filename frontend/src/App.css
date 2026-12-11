@@ -523,3 +523,9 @@ html[data-theme="night"] .area-col b { color: var(--ink); }
   }
   .spinner { animation-duration: 3s !important; }
 }
+
+/* Leaflet stacking fix (11 Dec 2026): Leaflet panes/controls use
+   z-index up to 1000, which painted the map over the sticky header
+   while scrolling. isolation traps those layers inside the map
+   container, below the header (z-index 60) and drawer (890+). */
+.leaflet-container { isolation: isolate; z-index: 0; }
