@@ -21,6 +21,17 @@ the report from submission to resolution. City staff work through the
 reports in order, and admins manage the whole operation from one
 dashboard.
 
+## Live demo
+
+**https://civicfix-pakistan.onrender.com**
+
+The demo runs on a free tier, so please read the limits before
+judging it: the service sleeps when idle, so the first load can
+take about a minute; demo data resets when the service restarts
+or redeploys; and the smart-routing (ML) service is not part of
+the free deployment, so complaints there save without a suggested
+category. It is a portfolio demo, not a production deployment.
+
 ## How it works
 
 1. **A citizen reports a problem** — title, description, category,
@@ -75,6 +86,21 @@ dashboard.
 - Login tokens expire after 24 hours; logging out ends the session
 - Each role sees only its own tools — citizens can't reach admin
   pages, and staff can't manage users
+
+**Interface — the Civic Ledger design**
+- One design across Citizen, Staff, Admin and the login page:
+  paper background, bottle green and gold, serif headings
+  (IBM Plex Serif) with Source Sans 3 body text, self-hosted
+- Citizen dashboard with category tiles, stat cards, a
+  step-by-step tracking timeline, and a complaints table with
+  search, filters and pagination
+- Admin operations centre: KPI cards, charts by area and
+  category, oldest open cases with their real age in days,
+  team workload, recent activity, and a priority work queue
+- Night mode and Urdu labels for main headings, from the header
+- Accessible by default: status is never shown by colour alone,
+  touch targets are at least 44px, keyboard focus is visible,
+  and reduced-motion preferences are respected
 
 ## Tech stack
 
@@ -148,11 +174,12 @@ uvicorn app:app --port 8000
 The API still works if this service is down — new complaints just
 save without a suggested category until it is back.
 
-**Demo logins** (seeded automatically on first run — change them
-for real use):
-- Admin: `admin@civicfix.pk` / `admin123`
-- Citizen: `ali@example.com` / `ali123`
-- Staff: created by an admin, password `staff123` for the demo staff
+**Demo logins:** a fresh local database seeds demo accounts on
+first run so you can sign in immediately. Change or disable them
+before any real use — for deployments, set `CIVICFIX_DEMO_SEED=0`
+and create the first admin from environment variables (see
+`deploy-render/README-RENDER.md`). No credentials are published
+in this repository.
 
 ## API
 
@@ -285,8 +312,21 @@ gracefully now: if its tiles cannot load on a slow connection, the
 page says so and the report can still be submitted with the area
 alone.
 
-Still to do before public use: change the demo passwords, and
-a hosted deployment — see `documentation/DEPLOYMENT.md`. The photo
+**Civic Ledger frontend and live demo (11 Dec 2026):** the whole
+frontend was rebuilt in the Civic Ledger design — Citizen, Staff,
+Admin and login now share one identity, with night mode, Urdu
+labels, an admin operations centre (KPI cards, area and category
+charts, oldest open cases, team workload, recent activity) and a
+citizen dashboard (category tiles, tracking timeline, searchable
+complaints table). Everything shown comes from the real API:
+where the backend has no data for something (for example SLA
+deadlines), the interface shows the real figure instead — case
+age in days — and says so. The app is also deployed as a public
+demo on Render (see Live demo above for its free-tier limits).
+
+Still to do before production use: a paid always-on deployment
+with persistent storage and the ML service included — see
+`documentation/DEPLOYMENT.md`. The photo
 categorisation is a general-purpose image classifier used as a
 routing hint, not a model trained on civic photos, so low-confidence
 results are flagged for a human to check.
