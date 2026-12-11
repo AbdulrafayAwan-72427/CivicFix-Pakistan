@@ -31,7 +31,7 @@ export function clearAuthToken() { localStorage.removeItem(TOKEN_KEY) }
 const configured = import.meta.env.VITE_API_URL
 const API_BASE = configured !== undefined
   ? configured
-  : (import.meta.env.DEV ? '' : 'http://localhost:8080')
+  : '' // same origin: Vite proxy in dev, Caddy /api proxy in production (Render). Never default to localhost — a deployed visitor's browser would call their own machine.
 
 export function apiUrl(endpoint) {
   if (API_BASE === '') return endpoint
@@ -70,7 +70,7 @@ export async function api(endpoint, options = {}) {
     if (err.name === 'AbortError')
       throw new Error('The service did not respond within 10 seconds. Check that the backend is running, then try again.')
     // e.g. the C++ server is not running
-    throw new Error('Could not reach the API. Is the C++ server running on port 8080?')
+    throw new Error('Could not reach the service. Check your connection and try again in a moment.')
   } finally {
     clearTimeout(timer)
   }
