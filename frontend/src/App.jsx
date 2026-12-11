@@ -245,25 +245,19 @@ export default function App() {
                 Every shortcut goes to a real section — no fake
                 Map/Reports/Settings pages. */}
             {tab === 'citizen' && (<>
-              <span className="nav-label">Home</span>
               {navBtn('home', 'home', 'Citizen', () => goTo(null, 'home'))}
-              <span className="nav-label">My reports</span>
               {navBtn('submit', 'submit', 'Submit a report', () => goTo('submit-card', 'submit'))}
               {navBtn('track', 'track', 'Track a report', () => goTo('track-card', 'track'))}
               {navBtn('mine', 'list', 'My complaints', () => goTo('my-complaints-card', 'mine'))}
             </>)}
             {tab === 'staff' && (<>
-              <span className="nav-label">Work</span>
               {navBtn('home', 'home', 'Work queue', () => goTo(null, 'home'))}
               {navBtn('queue', 'queue', 'Work queue', () => goTo('work-queue-card', 'queue'))}
               {navBtn('active', 'list', 'Active complaints', () => goTo('active-complaints-card', 'active'))}
             </>)}
             {tab === 'admin' && (<>
-              <span className="nav-label">Overview</span>
               {navBtn('home', 'shield', 'Operations Center', () => goAdminSection('overview', 'home'))}
-              <span className="nav-label">Manage</span>
               {navBtn('complaints', 'list', 'Complaints', () => goAdminSection('complaints', 'complaints'))}
-              <span className="nav-label">Admin</span>
               {navBtn('team', 'team', 'Team', () => goAdminSection('team', 'team'))}
               {navBtn('actions', 'undo', 'Admin actions', () => goAdminSection('actions', 'actions'))}
             </>)}
