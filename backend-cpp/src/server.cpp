@@ -1540,7 +1540,12 @@ static void sendResponse(socket_t client, const Response& res, const std::string
     std::string all = header + res.body;
     size_t sent = 0;
     while (sent < all.size()) {
-        int n = send(client, all.c_str() + sent, static_cast<int>(all.size() - sent), 0);
+        int n = send(client, all.c_str() + sent, static_cast<int>(all.size() - sent),
+#ifdef _WIN32
+                     0);
+#else
+                     MSG_NOSIGNAL);
+#endif
         if (n <= 0) break;
         sent += static_cast<size_t>(n);
     }
@@ -1626,6 +1631,13 @@ int main(int argc, char* argv[]) {
     }
 #endif
 
+#ifndef _WIN32
+    // A client (or the Caddy proxy) disconnecting mid-response used
+    // to kill this process with SIGPIPE on send() — the API died,
+    // the host restarted it, the ephemeral DB reset, and visitors
+    // saw a "crash". Ignore the signal; send() then just fails.
+    std::signal(SIGPIPE, SIG_IGN);
+#endif
     Database db;
     if (!db.connect(dbPath)) return 1;
     // Demo-password seeding is on by default for local development,
