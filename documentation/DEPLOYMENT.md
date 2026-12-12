@@ -140,7 +140,7 @@ Still to do:
       without a token after each rebuild, not just `/api/health`)
 - [ ] Set `CIVICFIX_DEMO_SEED=0` on any deployment, and change or
       disable the seeded demo passwords (`admin@civicfix.pk` /
-      `admin123`, `ali@example.com` / `ali123`); never deploy with
+      demo seeding on); never deploy with
       public default passwords, and do not publish real user data
       in a seed database
 - [ ] Set `CIVICFIX_ALLOWED_ORIGINS` to the real frontend origin(s)

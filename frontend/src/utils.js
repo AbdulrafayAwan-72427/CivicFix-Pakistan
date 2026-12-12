@@ -25,11 +25,11 @@ export function areaName(areas, areaId) {
   return a ? `${a.name} — ${a.city}` : `Area ${areaId}`
 }
 
-// Short name only, for table columns where "Gulberg — Lahore" would
-// wrap onto two lines and make the row taller for no reason.
+// Name + city: the demo covers Lahore and Islamabad, so a bare
+// area name no longer says which city a complaint belongs to.
 export function areaShort(areas, areaId) {
   const a = (areas || []).find((x) => x.id === areaId)
-  return a ? a.name : `Area ${areaId}`
+  return a ? `${a.name} (${a.city})` : `Area ${areaId}`
 }
 
 export function userName(users, userId) {

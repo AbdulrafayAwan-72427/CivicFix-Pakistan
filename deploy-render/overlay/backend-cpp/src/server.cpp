@@ -31,6 +31,7 @@
 #include <fstream>
 #include <ctime>
 #include <chrono>
+#include <exception>
 #include <cstdlib>
 #include <iostream>
 #include <map>
@@ -48,6 +49,7 @@ typedef SOCKET socket_t;
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <unistd.h>
 typedef int socket_t;
 #define CLOSE_SOCKET close
@@ -1739,8 +1741,8 @@ int main(int argc, char* argv[]) {
     // and off when CIVICFIX_DEMO_SEED=0 (deployments must set this).
     {
         const char* demoSeed = std::getenv("CIVICFIX_DEMO_SEED");
-        if (demoSeed != nullptr && std::string(demoSeed) == "0") {
-            std::cout << "Demo password seeding DISABLED (CIVICFIX_DEMO_SEED=0). "
+        if (demoSeed == nullptr || std::string(demoSeed) != "1") {
+            std::cout << "Demo password seeding disabled (set CIVICFIX_DEMO_SEED=1 for local demo only). "
                          "Users without a password cannot log in until an Admin resets theirs.\n";
         } else {
             seedDefaultPasswords(db);
@@ -1793,6 +1795,19 @@ int main(int argc, char* argv[]) {
     while (true) {
         socket_t client = accept(serverSocket, nullptr, nullptr);
         if (client == SOCKET_INVALID) continue;
+        // Client socket timeouts (12 Dec 2026): this server handles
+        // one connection at a time, so a client that connects and
+        // then stalls used to block every other visitor forever —
+        // the site looked crashed. 15s is generous for one request.
+#ifdef _WIN32
+        DWORD clientTimeoutMs = 15000;
+        setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&clientTimeoutMs), sizeof(clientTimeoutMs));
+        setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&clientTimeoutMs), sizeof(clientTimeoutMs));
+#else
+        timeval clientTimeout{15, 0};
+        setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &clientTimeout, sizeof(clientTimeout));
+        setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &clientTimeout, sizeof(clientTimeout));
+#endif
         std::string raw = readRequest(client);
         std::string method, target, body;
         size_t lineEnd = raw.find("\r\n");
@@ -1888,7 +1903,16 @@ int main(int argc, char* argv[]) {
             // CORS headers that sendResponse() adds to every reply.
             res = {204, ""};
         } else if (!method.empty() && !path.empty())
-            res = handleRequest(db, method, path, query, body, actorId, authToken, requestId);
+            try {
+                res = handleRequest(db, method, path, query, body, actorId, authToken, requestId);
+            } catch (const std::exception& e) {
+                // A malformed request (e.g. a non-numeric id in the
+                // URL) must return 500, never kill the process.
+                std::cerr << "request handler error: " << e.what() << "\n";
+                res = {500, errorJson("Internal server error")};
+            } catch (...) {
+                res = {500, errorJson("Internal server error")};
+            }
         long long reqMs = std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::steady_clock::now() - reqStart).count();
         std::cout << "[" << utcNow() << "] " << requestId << " " << method << " " << path

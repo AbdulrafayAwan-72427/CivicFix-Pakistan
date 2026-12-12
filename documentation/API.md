@@ -38,8 +38,8 @@ Trade-offs to know for the viva:
   role. `GET /api/auth/me` returns the logged-in user;
   `POST /api/auth/logout` deletes the session. Seeded users get
   demo passwords on first run after the upgrade: Admin
-  `admin@civicfix.pk` / `admin123`, Citizen `ali@example.com` /
-  `ali123`, Staff `staff123` — change them for real use.
+  seeded only when `CIVICFIX_DEMO_SEED=1` is set for local
+  development; deployments create accounts from environment variables.
   `POST /api/users` (Admin) now needs a `password` (min 6 chars)
   for the new staff member. Missing/expired token → 401, wrong
   role or mismatched actor → 403. **Login rate limiting

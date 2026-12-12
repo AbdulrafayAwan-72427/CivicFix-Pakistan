@@ -25,10 +25,19 @@ dashboard.
 
 **https://civicfix-pakistan.onrender.com**
 
+The demo covers Lahore (Gulberg, Model Town, Johar Town, DHA
+Phase 5, Faisal Town), premium Islamabad areas (Bahria Town, DHA
+Islamabad, F-7, F-8, E-7) and Askari in Rawalpindi, with clearly
+labelled demo complaints across all of them. More areas can be
+added as the pilot grows. Anyone can track a complaint by its code
+on the login page, no account needed.
+
 The demo runs on a free tier, so please read the limits before
 judging it: the service sleeps when idle, so the first load can
-take about a minute; demo data resets when the service restarts
-or redeploys; and the smart-routing (ML) service is not part of
+take about a minute (the page says the server is waking up and
+retries automatically); the database is ephemeral, so data resets
+when the service restarts or redeploys and the labelled demo data
+is re-seeded; and the smart-routing (ML) service is not part of
 the free deployment, so complaints there save without a suggested
 category. It is a portfolio demo, not a production deployment.
 
@@ -44,9 +53,9 @@ category. It is a portfolio demo, not a production deployment.
    the citizen can add follow-ups — both sides see the same thread.
    If the same problem is reported twice, an admin marks the second
    report as a duplicate of the first instead of working it twice.
-4. **The citizen tracks it** with a tracking code (like `CFX-102`),
+4. **The citizen tracks it** with a tracking code (like `CFX-7K3M9P`),
    watching it move: Submitted → Under Review → Assigned →
-   In Progress → Resolved. Every change is recorded in a permanent
+   In Progress → Resolved. Every change is recorded in a recorded
    audit trail, and a wrong status change can be undone. When
    something changes on their report — a new status, an assignment,
    a staff update — the citizen finds it in their notifications.
@@ -129,7 +138,7 @@ CivicFix-Pakistan/
 │   ├── app.py  train.py  requirements.txt
 │   └── datasets/complaints.csv
 ├── database/
-│   ├── civicfix.db           # Seeded: complaints CFX-101/102/103, 2 users, 5 areas
+│   ├── civicfix.db           # Local database (not tracked in git)
 │   └── schema.sql
 ├── documentation/
 │   ├── API.md                # API endpoints + examples
@@ -174,12 +183,13 @@ uvicorn app:app --port 8000
 The API still works if this service is down — new complaints just
 save without a suggested category until it is back.
 
-**Demo logins:** a fresh local database seeds demo accounts on
-first run so you can sign in immediately. Change or disable them
-before any real use — for deployments, set `CIVICFIX_DEMO_SEED=0`
-and create the first admin from environment variables (see
-`deploy-render/README-RENDER.md`). No credentials are published
-in this repository.
+**Demo logins:** demo-password seeding is OFF by default and only
+runs for local development when you explicitly set
+`CIVICFIX_DEMO_SEED=1`. For deployments, create the first admin
+(and optionally a demo citizen/staff) from environment variables
+— see `deploy-render/README-RENDER.md`. No real credentials are
+stored in this repository, and the database file is not tracked
+in git.
 
 ## API
 
@@ -189,7 +199,7 @@ See `documentation/API.md` for the full endpoint list. Highlights:
 - `POST /api/auth/register`, `/api/auth/login`, `/api/auth/logout`,
   `GET /api/auth/me`
 - `POST /api/complaints` (tracking code auto-generated, photo and
-  map pin included), track by `GET /api/complaints/track/CFX-102`
+  map pin included), track by `GET /api/complaints/track/CFX-7K3M9P` (public, code/status/date only)
 - `PATCH /api/complaints/{id}/status` with validated transitions
   (Submitted → Under Review → Assigned → In Progress → Resolved);
   rejecting needs a reason, and closed cases can be reopened
@@ -263,7 +273,7 @@ token, not just that `/api/health` answers.
 app against the audited revision and found four real baseline
 faults, now fixed. A fresh database used to answer `/api/health`
 while registration failed with 500 — the server now creates all
-core tables on first start (and seeds the five Lahore areas), and
+core tables on first start (and seeds the Lahore and Islamabad demo areas), and
 `GET /api/ready` reports whether the database can actually serve
 requests (200 ready, 503 not ready); `/api/health` stays a
 process-only check. The admin "pending" count used to include
@@ -286,8 +296,8 @@ assignment, reopen and user management. An admin can reopen a
 Resolved or Rejected complaint back to Under Review, disable a
 user (their logins stop working at once), and reset a password
 when someone is locked out — there is no self-service reset.
-Demo-password seeding can be switched off with
-`CIVICFIX_DEMO_SEED=0` for deployments, and photo uploads are
+Demo-password seeding is opt-in only (`CIVICFIX_DEMO_SEED=1`,
+local development) and stays off in deployments, and photo uploads are
 checked against their real file type, not just the extension.
 Backup and restore are documented in
 `documentation/BACKUP.md` and were tested with a real photo.
@@ -311,6 +321,18 @@ failure leaves no half-applied change behind. The map also degrades
 gracefully now: if its tiles cannot load on a slow connection, the
 page says so and the report can still be submitted with the area
 alone.
+
+**Reliability + two-city demo (12 Dec 2026):** the "site crashed"
+reports were the free host sleeping plus a flat 10-second frontend
+timeout — the first visitor saw a failure while the server woke.
+Safe requests now retry with a friendly "server is waking up"
+state, writes get a long timeout, a stalled client connection can
+no longer block the single-threaded server (15-second socket
+timeouts), and a malformed request returns 500 instead of killing
+the process. Tracking by code is now on the public login page.
+The demo covers Lahore and Islamabad areas, and labelled demo
+complaints are re-seeded on every fresh demo database so the demo
+never looks empty after a restart.
 
 **Civic Ledger frontend and live demo (11 Dec 2026):** the whole
 frontend was rebuilt in the Civic Ledger design — Citizen, Staff,

@@ -56,6 +56,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null)
   const [apiOk, setApiOk] = useState(null)
   const [loadError, setLoadError] = useState('')
+  const [waking, setWaking] = useState(false)
   // Night mode + Urdu labels (approved design). Both persist locally.
   const [night, setNight] = useState(() => localStorage.getItem('civicfix_theme') === 'night')
   const [urdu, setUrdu] = useState(() => localStorage.getItem('civicfix_urdu') === '1')
@@ -97,6 +98,11 @@ export default function App() {
   // out elsewhere). api.js fires this event on any 401, so the
   // app returns to the login page instead of erroring on every
   // action until the next refresh.
+  useEffect(() => {
+    const onWaking = (e) => setWaking(Boolean(e.detail))
+    window.addEventListener('civicfix:waking', onWaking)
+    return () => window.removeEventListener('civicfix:waking', onWaking)
+  }, [])
   useEffect(() => {
     const onUnauthorized = () => { clearAuthToken(); setCurrentUser(null) }
     window.addEventListener('civicfix:unauthorized', onUnauthorized)
@@ -194,7 +200,9 @@ export default function App() {
       <div className="app-shell">
         <div className="loading-screen">
           <div className="spinner" aria-hidden="true" />
-          <p className="small">Connecting to the service…</p>
+          <p className="small">{waking
+            ? 'Server jaag raha hai — the free demo server sleeps when idle and can take up to a minute to wake. Please wait…'
+            : 'Connecting to the service…'}</p>
         </div>
       </div>
     )
@@ -276,11 +284,15 @@ export default function App() {
           {apiOk === false && (
             <div className="banner error" role="alert">
               <div>
-                <strong>Cannot reach the service.</strong>{' '}
-                The backend is not responding on port 8080. Start it, then refresh:{' '}
-                <code>{isWindows
-                  ? 'backend-cpp\\civicfix_api.exe 8080 database\\api_test.db'
-                  : './backend-cpp/civicfix_api 8080 database/api_test.db'}</code>
+                <strong>Cannot reach the service right now.</strong>{' '}
+                {import.meta.env.DEV ? (
+                  <>Start the backend, then refresh:{' '}
+                  <code>{isWindows
+                    ? 'backend-cpp\\civicfix_api.exe 8080 database\\api_test.db'
+                    : './backend-cpp/civicfix_api 8080 database/api_test.db'}</code></>
+                ) : (
+                  <>The server may be waking up — wait a moment and refresh the page.</>
+                )}
                 {loadError ? <span> ({loadError})</span> : null}
               </div>
             </div>

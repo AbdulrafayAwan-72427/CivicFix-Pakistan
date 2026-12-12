@@ -94,8 +94,9 @@ signed-URL or cookie change, not a one-line fix.
   an Admin resets the password with `POST /api/users/{id}/
   reset-password`. The user then logs in with the new password.
 - **Demo credentials, isolated from deployment:** on startup the
-  server seeds predictable demo passwords (`admin123` / `ali123` /
-  `staff123`) only for users whose password hash is still empty.
+  server seeds predictable demo passwords only when
+  `CIVICFIX_DEMO_SEED=1` (local development) and only for users
+  whose password hash is still empty.
   Set `CIVICFIX_DEMO_SEED=0` to disable seeding entirely — a
   deployment **must** set this, rotate or disable the demo accounts,
   and never run a pilot with the default passwords. With seeding

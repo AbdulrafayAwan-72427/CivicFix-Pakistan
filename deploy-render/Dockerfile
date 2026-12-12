@@ -51,6 +51,7 @@ COPY --from=web /src/frontend/dist /srv
 COPY deploy-render/Caddyfile.render ./Caddyfile.render
 COPY deploy-render/entrypoint.sh ./entrypoint.sh
 COPY deploy-render/bootstrap_users.py ./bootstrap_users.py
+COPY deploy-render/seed_demo.py ./seed_demo.py
 # database/ and uploads/ live on Render's ephemeral disk: they
 # survive while the instance runs, and reset on every deploy or
 # restart after sleep. That is expected for this demo.
@@ -60,5 +61,6 @@ USER app
 # Render injects $PORT (default 10000). Caddy listens on it;
 # the API stays internal on 8080.
 ENV CIVICFIX_DEMO_SEED=0 \
+    CIVICFIX_DEMO_DATA=1 \
     CIVICFIX_ML_URL=http://127.0.0.1:8000
 CMD ["./entrypoint.sh"]

@@ -13,6 +13,10 @@ export default function LoginPage({ onLoggedIn }) {
   const [areaId, setAreaId] = useState(1)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [trackCode, setTrackCode] = useState('')
+  const [tracked, setTracked] = useState(null)
+  const [trackError, setTrackError] = useState('')
+  const [trackBusy, setTrackBusy] = useState(false)
 
   // Areas are public (GET /api/areas needs no login), so the register
   // form can offer a real choice. Before this, every new citizen was
@@ -39,6 +43,23 @@ export default function LoginPage({ onLoggedIn }) {
     } finally {
       setBusy(false)
     }
+  }
+
+  // Public track-by-code (12 Dec 2026): the API endpoint needs no
+  // login and returns ONLY trackingCode / status / updatedAt, so a
+  // citizen with a code never hits a login wall to check progress.
+  async function trackPublic(event) {
+    event.preventDefault()
+    const code = trackCode.trim().toUpperCase()
+    if (!code || trackBusy) return
+    setTrackBusy(true); setTrackError(''); setTracked(null)
+    try {
+      setTracked(await get(`/api/complaints/track/${encodeURIComponent(code)}`))
+    } catch (err) {
+      setTrackError(err.status === 404
+        ? 'No complaint found with that code. Check the code and try again.'
+        : err.message)
+    } finally { setTrackBusy(false) }
   }
 
   const check = (
@@ -105,14 +126,29 @@ export default function LoginPage({ onLoggedIn }) {
             <>Already have an account? <button className="link-btn" type="button" onClick={() => { setMode('login'); setError('') }}>Log in</button></>
           )}
         </p>
-        {import.meta.env.DEV && (
-          <div className="banner" style={{ marginTop: 16 }}>
-            <strong>Demo accounts</strong> (seeded, change the passwords for real use):<br />
-            Admin — <code>admin@civicfix.pk</code> / <code>admin123</code><br />
-            Citizen — <code>ali@example.com</code> / <code>ali123</code>
-          </div>
-        )}
       </div>
+        <div className="card login-card" style={{ marginTop: 16 }}>
+          <h2 style={{ margin: '8px 0 4px' }}>Track a complaint</h2>
+          <p className="small" style={{ marginTop: 0 }}>
+            Have a tracking code? Check its status here — no account or login needed.
+          </p>
+          <form onSubmit={trackPublic} className="form-grid">
+            <label>Tracking code
+              <input value={trackCode} onChange={(e) => setTrackCode(e.target.value)}
+                required placeholder="e.g. CFX-AB12CD" autoComplete="off" />
+            </label>
+            {trackError && <div className="banner error">{trackError}</div>}
+            {tracked && (
+              <div className="banner" role="status">
+                <strong>{tracked.trackingCode}</strong> — Status: <strong>{tracked.status}</strong>
+                {tracked.updatedAt ? <> · Last updated {tracked.updatedAt}</> : null}
+              </div>
+            )}
+            <button className="btn-primary" type="submit" disabled={trackBusy}>
+              {trackBusy ? 'Looking up…' : 'Track'}
+            </button>
+          </form>
+        </div>
         </div>
       </div>
     </div>

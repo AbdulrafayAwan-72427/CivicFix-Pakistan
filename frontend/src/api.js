@@ -49,12 +49,23 @@ export function apiUrl(endpoint) {
   return base + endpoint
 }
 
-export async function api(endpoint, options = {}) {
-  // Give up after 10 seconds instead of hanging forever: without a
-  // timeout a stalled request left the app on "Connecting…" with no
-  // way forward.
+// Cold-start handling (12 Dec 2026): the free demo host sleeps when
+// idle and can take ~1 minute to wake. The old flat 10-second timeout
+// made the FIRST visitor see a developer-worded failure — it looked
+// like the site had crashed. Now: safe (GET) requests retry with
+// backoff while the server wakes, a "waking" event lets the UI show
+// a friendly state, and errors explain the wake-up in plain words.
+// Writes (POST/PATCH) are never auto-retried — a retry could submit
+// a complaint twice — but they get a long single timeout instead.
+function setWaking(on) {
+  try { window.dispatchEvent(new CustomEvent('civicfix:waking', { detail: on })) } catch { /* non-browser */ }
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function apiOnce(endpoint, options, timeoutMs) {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 10000)
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  const wakingTimer = setTimeout(() => setWaking(true), 4000)
   let response
   try {
     response = await fetch(apiUrl(endpoint), {
@@ -67,35 +78,47 @@ export async function api(endpoint, options = {}) {
       ...options,
     })
   } catch (err) {
-    if (err.name === 'AbortError')
-      throw new Error('The service did not respond within 10 seconds. Check that the backend is running, then try again.')
-    // e.g. the C++ server is not running
-    throw new Error('Could not reach the service. Check your connection and try again in a moment.')
+    const e = new Error(err.name === 'AbortError'
+      ? 'The server is waking up (server jaag raha hai) — please wait a moment and try again.'
+      : 'Could not reach the service. The server may be waking up — wait a moment and try again.')
+    e.retryable = true
+    throw e
   } finally {
     clearTimeout(timer)
+    clearTimeout(wakingTimer)
+    setWaking(false)
   }
   let data = null
-  try {
-    data = await response.json()
-  } catch {
-    data = null
-  }
+  try { data = await response.json() } catch { data = null }
   if (!response.ok) {
     if (response.status === 401) {
-      // The login has expired (or was ended elsewhere). Only the
-      // initial load used to handle this, so a token that died
-      // mid-session left the app showing errors on every action
-      // instead of returning to the login page. Clear the dead
-      // token and tell App.jsx to show the login page.
       clearAuthToken()
       window.dispatchEvent(new Event('civicfix:unauthorized'))
     }
-    // The C++ API returns {"error": "..."} — show that message, not a generic one.
     const err = new Error((data && data.error) || `API request failed (${response.status})`)
     err.status = response.status
+    // 502/503/504 from the proxy usually mean "still waking".
+    err.retryable = [502, 503, 504].includes(response.status)
     throw err
   }
   return data
+}
+
+export async function api(endpoint, options = {}) {
+  const method = (options.method || 'GET').toUpperCase()
+  if (method !== 'GET') return apiOnce(endpoint, options, 60000)
+  let lastErr
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await apiOnce(endpoint, options, 25000)
+    } catch (err) {
+      lastErr = err
+      if (!err.retryable || attempt === 3) throw err
+      setWaking(true)
+      await sleep([2000, 4000, 8000][attempt])
+    }
+  }
+  throw lastErr
 }
 
 export const get = (endpoint) => api(endpoint)

@@ -29,6 +29,7 @@ sys.exit(1)
 PY
 
 python3 bootstrap_users.py database/civicfix.db
+python3 seed_demo.py database/civicfix.db
 
 echo "CivicFix demo up: Caddy on port ${PORT:-10000}, API internal on 8080 (pid $API_PID)"
 exec caddy run --config /app/Caddyfile.render --adapter caddyfile

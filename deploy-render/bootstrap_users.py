@@ -4,7 +4,7 @@
 Why this exists: a fresh database seeds only the five Lahore
 areas, public registration creates Citizens only, and the Render
 demo runs with CIVICFIX_DEMO_SEED=0 so the well-known demo
-passwords (admin123 etc.) never work on the public URL. Render's
+demo passwords never work on the public URL. Render's
 free tier has no shell, so the first Admin (and an optional demo
 Citizen for portfolio visitors) are created here at container
 start, from env vars set in the Render dashboard. Passwords are
@@ -60,10 +60,10 @@ def main() -> int:
         return 2
     con = sqlite3.connect(sys.argv[1])
     try:
-        count = con.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-        if count:
-            print(f"bootstrap: users table already has {count} row(s); skipping")
-            return 0
+        # Per-account idempotent (12 Dec 2026): create whichever of
+        # Admin / demo Citizen is missing, so adding the demo
+        # Citizen env vars later works without wiping the database.
+        existing = {r[0] for r in con.execute("SELECT email FROM users")}
 
         admin_email = os.environ.get("CIVICFIX_ADMIN_EMAIL", "").strip()
         admin_password = os.environ.get("CIVICFIX_ADMIN_PASSWORD", "")
@@ -77,9 +77,12 @@ def main() -> int:
                   file=sys.stderr)
             return 1
 
-        insert_user(con,
-                    os.environ.get("CIVICFIX_ADMIN_NAME", "CivicFix Admin"),
-                    admin_email, "Admin", None, admin_password)
+        if admin_email in existing:
+            print("bootstrap: Admin already exists; skipping")
+        else:
+            insert_user(con,
+                        os.environ.get("CIVICFIX_ADMIN_NAME", "CivicFix Admin"),
+                        admin_email, "Admin", None, admin_password)
 
         citizen_email = os.environ.get("CIVICFIX_DEMO_CITIZEN_EMAIL", "").strip()
         citizen_password = os.environ.get("CIVICFIX_DEMO_CITIZEN_PASSWORD", "")
@@ -87,6 +90,8 @@ def main() -> int:
             if len(citizen_password) < 6:
                 print("bootstrap: demo citizen password too short; skipping citizen",
                       file=sys.stderr)
+            elif citizen_email in existing:
+                print("bootstrap: demo Citizen already exists; skipping")
             else:
                 area = con.execute(
                     "SELECT id FROM areas ORDER BY id LIMIT 1").fetchone()

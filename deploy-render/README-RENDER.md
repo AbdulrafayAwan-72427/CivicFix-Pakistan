@@ -12,9 +12,11 @@ This is a **portfolio/demo deployment**, not production.
   it wakes and rebuilds its database. Normal for free Render.
 - **Ephemeral disk.** The SQLite database and uploaded photos
   reset on every deploy and every wake-from-sleep. Complaints
-  submitted by visitors do not persist. The five Lahore areas
-  re-seed automatically, and `bootstrap_users.py` re-creates the
-  Admin + demo Citizen from env vars on each fresh start.
+  submitted by visitors do not persist. The Lahore + Islamabad
+  areas re-seed automatically, `bootstrap_users.py` re-creates
+  the Admin + demo Citizen from env vars on each fresh start,
+  and `seed_demo.py` re-seeds clearly labelled demo complaints
+  (`CIVICFIX_DEMO_DATA=1`) so the demo never looks empty.
 - **No ML service.** scikit-learn + onnxruntime (MobileNet) do
   not fit in the free tier's 512 MB next to the API. Complaints
   still save normally with empty AI fields — the designed
@@ -25,7 +27,7 @@ This is a **portfolio/demo deployment**, not production.
   ML service or a second app to this container.
 - **No shell** on the free tier, which is why users are
   bootstrapped from env vars instead of `create_admin.py`.
-- Known demo passwords (`admin123` etc.) never work here:
+- Known demo passwords never work here:
   `CIVICFIX_DEMO_SEED=0` is baked into the image and
   `render.yaml`.
 
@@ -41,6 +43,7 @@ New folder `deploy-render/`:
 - `deploy-render/Caddyfile.render`
 - `deploy-render/entrypoint.sh`
 - `deploy-render/bootstrap_users.py`
+- `deploy-render/seed_demo.py` (labelled demo data, demo only)
 - `deploy-render/overlay/backend-cpp/src/server.cpp`
   (Phase 4 server; delete the overlay once Phase 4 is on main)
 - `deploy-render/README-RENDER.md` (this file, optional)
@@ -63,11 +66,13 @@ used by this deploy — the container starts from a fresh DB.
 3. When prompted for the `sync: false` env vars, set:
    - `CIVICFIX_ADMIN_EMAIL` — your admin login email
    - `CIVICFIX_ADMIN_PASSWORD` — a strong password only you know
-     (this is the public site's Admin — never reuse `admin123`)
+     (this is the public site's Admin — never reuse a demo password)
    - `CIVICFIX_DEMO_CITIZEN_EMAIL` /
      `CIVICFIX_DEMO_CITIZEN_PASSWORD` — optional demo login you
      can share on the portfolio so visitors can try the citizen
      side without registering. Leave blank to disable.
+   - `CIVICFIX_DEMO_STAFF_PASSWORD` — optional; lets the seeded
+     demo staff accounts log in for Staff-side demos.
 4. **Apply / Create** and wait for the first build (a few
    minutes: frontend build + C++ compile).
 5. Open the `https://civicfix-pakistan.onrender.com` URL Render

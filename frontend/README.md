@@ -67,9 +67,9 @@ not rendered, and the API enforces the same rules server-side.
 Demo accounts (seeded in `database/civicfix.db` — change these
 passwords before any real use):
 
-- Admin: `admin@civicfix.pk` / `admin123`
-- Citizen: `ali@example.com` / `ali123`
-- Staff: `staff123` (password for staff accounts created in the app)
+- Demo accounts are seeded only with `CIVICFIX_DEMO_SEED=1`
+  (local development). Deployed accounts come from environment
+  variables — see `deploy-render/README-RENDER.md`.
 
 The login page shows the demo accounts only in development builds.
 You can also create a new Citizen account from the login page.

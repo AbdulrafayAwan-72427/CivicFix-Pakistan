@@ -10,14 +10,16 @@ backend-cpp/civicfix
 backend-cpp/civicfix_linux
 backend-cpp/civicfix_api
 backend-cpp/test_persistent_undo
-dsa-viva/dsa_viva
-dsa-viva/dsa_viva.exe
 build/
 
 
-# Test / throwaway databases (keep the real one, see below)
-database/api_test.db
-database/test_civicfix.db
+# Databases are runtime data, never source: the tracked DB file
+# carried password hashes and a session row, so it was untracked
+# 12 Dec 2026. Fresh deploys create their own database.
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
 
 # Frontend dependencies and build output
 frontend/node_modules/

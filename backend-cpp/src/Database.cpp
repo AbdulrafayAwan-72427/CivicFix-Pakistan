@@ -160,7 +160,8 @@ bool Database::connect(const std::string& path) {
             return false;
         }
     }
-    // Seed the same five Lahore areas as the seeded database, with
+    // Seed the demo areas — five in Lahore, five premium areas in
+    // Islamabad (Bahria/DHA/F-7/F-8/E-7) and Askari Rawalpindi — with
     // the same ids, but only when the table is empty. INSERT OR
     // IGNORE keeps an existing seeded database untouched.
     if (!execute(
@@ -169,7 +170,13 @@ bool Database::connect(const std::string& path) {
             "(5, 'Model Town', 'Lahore', 'Punjab'),"
             "(6, 'Johar Town', 'Lahore', 'Punjab'),"
             "(7, 'DHA Phase 5', 'Lahore', 'Punjab'),"
-            "(8, 'Faisal Town', 'Lahore', 'Punjab');")) {
+            "(8, 'Faisal Town', 'Lahore', 'Punjab'),"
+            "(9, 'F-7', 'Islamabad', 'ICT'),"
+            "(10, 'F-8', 'Islamabad', 'ICT'),"
+            "(11, 'E-7', 'Islamabad', 'ICT'),"
+            "(12, 'Bahria Town', 'Islamabad', 'ICT'),"
+            "(13, 'DHA Islamabad', 'Islamabad', 'ICT'),"
+            "(14, 'Askari', 'Rawalpindi', 'Punjab');")) {
         std::cerr << "Could not seed areas.\n";
         disconnect();
         return false;

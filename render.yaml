@@ -11,10 +11,15 @@ services:
     dockerContext: .
     healthCheckPath: /api/ready
     envVars:
-      # Known demo passwords (admin123 etc.) must never work on
+      # Known demo passwords must never work on
       # the public URL.
       - key: CIVICFIX_DEMO_SEED
         value: "0"
+      # Clearly-labelled demo complaints (Lahore + Islamabad) are
+      # re-seeded on every fresh ephemeral database so the public
+      # demo never looks empty. Never set this for a real client.
+      - key: CIVICFIX_DEMO_DATA
+        value: "1"
       # No ML service in this demo deploy (512 MB limit). The API
       # saves complaints with empty AI fields when ML is down.
       - key: CIVICFIX_ML_URL
@@ -31,4 +36,7 @@ services:
       - key: CIVICFIX_DEMO_CITIZEN_EMAIL
         sync: false
       - key: CIVICFIX_DEMO_CITIZEN_PASSWORD
+        sync: false
+      # Optional demo Staff password (seed_demo.py demo staff).
+      - key: CIVICFIX_DEMO_STAFF_PASSWORD
         sync: false

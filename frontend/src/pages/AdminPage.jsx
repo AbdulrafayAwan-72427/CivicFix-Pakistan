@@ -205,38 +205,6 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
     } catch (err) { setStaffError(err.message) } finally { setStaffBusy(false) }
   }
 
-  // One-click demo staff, for testing assignment quickly. If a demo
-  // staff member already exists, the API returns 409 "User already
-  // exists" — that is treated as "already there", not a failure.
-  async function addDemoStaff() {
-    if (staffBusy) return
-    setStaffMsg(''); setStaffError('')
-    setStaffBusy(true)
-    const demo = [
-      { fullName: 'Ahmed Raza', email: 'ahmed.staff@civicfix.pk', phone: '03009998888', role: 'Staff', areaId: 1, password: 'staff123' },
-      { fullName: 'Fatima Noor', email: 'fatima.staff@civicfix.pk', phone: '03007776666', role: 'Staff', areaId: 1, password: 'staff123' },
-    ]
-    const added = []
-    const existing = []
-    try {
-      for (const d of demo) {
-        try { await post('/api/users', d); added.push(d.fullName) }
-        catch (err) {
-          if (String(err.message).includes('already exists')) existing.push(d.fullName)
-          else { setStaffError(err.message); return }
-        }
-      }
-      if (onUsersChanged) await onUsersChanged()
-      loadAll()
-      setStaffMsg(
-        [
-          added.length ? `Added: ${added.join(', ')}.` : '',
-          existing.length ? `Already existed: ${existing.join(', ')}.` : '',
-        ].filter(Boolean).join(' ') + ' They can now log in with password staff123.',
-      )
-    } finally { setStaffBusy(false) }
-  }
-
   async function undo() {
     if (undoBusy) return
     // Undo changes the audit trail, so it asks first.
@@ -650,7 +618,6 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
             </label>
             <div className="row-actions">
               <button type="submit" disabled={staffBusy}>{staffBusy ? 'Adding…' : 'Add staff member'}</button>
-              <button type="button" className="secondary" onClick={addDemoStaff} disabled={staffBusy}>{staffBusy ? 'Adding…' : 'Add 2 demo staff'}</button>
             </div>
           </form>
           <Feedback error={staffError} message={staffMsg} onClearMessage={() => setStaffMsg('')} />
