@@ -52,6 +52,21 @@ bool Database::connect(const std::string& path) {
         return false;
     }
 
+    // WAL mode (12 Dec 2026, free-persistence route): lets Litestream
+    // replicate the database continuously on the Render deploy, and
+    // improves read/write concurrency everywhere else. journal_mode
+    // is stored in the database file itself, so this also applies to
+    // the Windows local build; SQLite creates -wal/-shm side files
+    // next to the .db, which is normal. synchronous=NORMAL is the
+    // standard WAL pairing (still crash-safe, fewer fsyncs).
+    // Failure here is not fatal: the app works in rollback-journal
+    // mode, only replication would not. Log and continue.
+    if (!execute("PRAGMA journal_mode = WAL;") ||
+        !execute("PRAGMA synchronous = NORMAL;")) {
+        std::cerr << "Warning: could not enable WAL journal mode; "
+                     "continuing without it.\n";
+    }
+
     // Baseline fix, 9 Nov 2026 (handoff-2, phase 1): a fresh database
     // path used to start "healthy" (/api/health 200) but registration
     // then failed with 500, because only admin_actions and sessions

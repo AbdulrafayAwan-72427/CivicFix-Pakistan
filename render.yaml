@@ -40,3 +40,19 @@ services:
       # Optional demo Staff password (seed_demo.py demo staff).
       - key: CIVICFIX_DEMO_STAFF_PASSWORD
         sync: false
+      # FREE PERSISTENCE (optional): set all five in the Render
+      # dashboard to replicate the database + photos to free
+      # S3-compatible object storage (Neon Object Storage) so data
+      # survives restarts/redeploys. Leave unset = demo mode, data
+      # resets on restart. Keys are set by the owner in the
+      # dashboard only — never commit real values.
+      - key: CIVICFIX_S3_ENDPOINT
+        sync: false
+      - key: CIVICFIX_S3_BUCKET
+        sync: false
+      - key: CIVICFIX_S3_ACCESS_KEY
+        sync: false
+      - key: CIVICFIX_S3_SECRET_KEY
+        sync: false
+      - key: CIVICFIX_S3_REGION
+        sync: false

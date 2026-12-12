@@ -35,10 +35,13 @@ on the login page, no account needed.
 The demo runs on a free tier, so please read the limits before
 judging it: the service sleeps when idle, so the first load can
 take about a minute (the page says the server is waking up and
-retries automatically); the database is ephemeral, so data resets
-when the service restarts or redeploys and the labelled demo data
-is re-seeded; and the smart-routing (ML) service is not part of
-the free deployment, so complaints there save without a suggested
+retries automatically); with free object-storage replication
+configured, complaints and photos survive restarts (a few seconds
+of replication lag is possible — a complaint submitted in the
+exact moment the service stops could still be lost), otherwise
+data resets on restart and the labelled demo data is re-seeded;
+and the smart-routing (ML) service is not part of the free
+deployment, so complaints there save without a suggested
 category. It is a portfolio demo, not a production deployment.
 
 ## How it works

@@ -10,13 +10,21 @@ This is a **portfolio/demo deployment**, not production.
 - **Sleeps when idle.** After ~15 minutes without traffic the
   instance stops; the next visitor waits roughly a minute while
   it wakes and rebuilds its database. Normal for free Render.
-- **Ephemeral disk.** The SQLite database and uploaded photos
-  reset on every deploy and every wake-from-sleep. Complaints
-  submitted by visitors do not persist. The Lahore + Islamabad
-  areas re-seed automatically, `bootstrap_users.py` re-creates
-  the Admin + demo Citizen from env vars on each fresh start,
-  and `seed_demo.py` re-seeds clearly labelled demo complaints
-  (`CIVICFIX_DEMO_DATA=1`) so the demo never looks empty.
+- **Ephemeral disk, with free persistence available.** By default
+  the SQLite database and uploaded photos reset on every deploy
+  and wake-from-sleep, and labelled demo data re-seeds so the
+  demo never looks empty. With the `CIVICFIX_S3_*` env vars set
+  (see "Free persistence" below), Litestream continuously
+  replicates the database to free S3-compatible object storage
+  and `uploads_sync.py` syncs photos to the same bucket; both are
+  restored on boot, so complaints, users and photos survive
+  restarts and redeploys. Replication lag is a few seconds: a
+  complaint submitted in the exact moment the instance stops
+  could still be lost. If storage is unreachable at boot, the app
+  still starts in demo mode and logs a loud warning — it never
+  crash-loops. `bootstrap_users.py` and `seed_demo.py` are
+  idempotent, so a restored database is never re-seeded or
+  duplicated.
 - **No ML service.** scikit-learn + onnxruntime (MobileNet) do
   not fit in the free tier's 512 MB next to the API. Complaints
   still save normally with empty AI fields — the designed
@@ -44,6 +52,7 @@ New folder `deploy-render/`:
 - `deploy-render/entrypoint.sh`
 - `deploy-render/bootstrap_users.py`
 - `deploy-render/seed_demo.py` (labelled demo data, demo only)
+- `deploy-render/uploads_sync.py` (photo sync to object storage)
 - `deploy-render/overlay/backend-cpp/src/server.cpp`
   (Phase 4 server; delete the overlay once Phase 4 is on main)
 - `deploy-render/README-RENDER.md` (this file, optional)
@@ -85,10 +94,45 @@ used by this deploy — the container starts from a fresh DB.
 ## Updating
 
 Push to `main` → Render rebuilds automatically (if auto-deploy
-is on). Every deploy resets the demo database, by design above.
+is on). Without the persistence env vars, every deploy resets the
+demo database; with them, data is restored from object storage.
 
 ## When this outgrows the demo
 
 Real pilot = persistent disk + ML + HTTPS on your own domain:
 use the `deploy/` bundle (docker-compose, three services) on a
 VM, where `create_admin.py` and backups work properly.
+
+## Free persistence (Neon Object Storage, Rs 0, no card)
+
+One-time setup by the owner — keys are set in the Render
+dashboard only, never committed and never pasted into chat:
+
+1. neon.tech → sign up **with GitHub** (free plan, no card).
+2. Create a project (any name, e.g. `civicfix`; region Singapore
+   `ap-southeast-1` is closest to Pakistan — object storage is
+   available there).
+3. In the project, open the **Storage / Object storage** tab and
+   create a bucket, e.g. `civicfix-persistence` (private).
+4. Open **Connect → Storage** (or branch → Credentials) and
+   create an S3 credential with `storage:read` + `storage:write`
+   scopes. Copy the endpoint
+   (`https://br-....storage....aws.neon.tech`), the access key ID
+   (`token_id`) and the secret (`s3_secret_access_key`, shown
+   once).
+5. Render dashboard → civicfix-pakistan → Environment → set:
+   `CIVICFIX_S3_ENDPOINT`, `CIVICFIX_S3_BUCKET`,
+   `CIVICFIX_S3_ACCESS_KEY`, `CIVICFIX_S3_SECRET_KEY`,
+   `CIVICFIX_S3_REGION` (the region from step 2).
+6. Save (Render redeploys). First boot starts from the current
+   demo data and begins replicating; from then on, restarts and
+   redeploys restore complaints, users and photos.
+7. Verify: submit a complaint with a photo, wait ~10 seconds,
+   Manual Deploy → Deploy latest commit, then check the complaint
+   and photo are still there and you can still log in.
+
+Limits: Neon free = 5 GB storage per project and 5 GB/month
+network transfer shared with the project — plenty for this demo,
+watch it if photos grow. Sleep/cold-start and no-ML limits above
+still apply. `CIVICFIX_REPLICA_DIR` in `entrypoint.sh` is a
+file-replica mode for local testing only; never set it on Render.
