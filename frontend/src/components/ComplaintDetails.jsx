@@ -100,7 +100,7 @@ export default function ComplaintDetails({ complaint, areas = [], users = [], cu
         <p className="error" style={{ marginTop: 0 }}>This report was rejected and is closed.</p>
       )}
       {isDuplicate && (
-        <p className="small" style={{ background: 'var(--amber-soft, #fef3c7)', borderRadius: 10, padding: '8px 10px' }}>
+        <p className="small" style={{ background: 'var(--amber-soft)', borderRadius: 10, padding: '8px 10px' }}>
           Duplicate of <strong>{complaint.duplicateOf}</strong>
           {complaint.resolutionNote ? ` — ${complaint.resolutionNote}` : ''}. This report was closed as a duplicate; follow the original for updates.
         </p>

@@ -1,67 +1,38 @@
-/* Self-hosted Ledger fonts: IBM Plex Serif Semibold + Source Sans 3,
-   in frontend/public/fonts (downloaded from Google Fonts, latin
-   subset, WOFF2). If they fail to load, the kit's system fallback
-   stacks below apply. */
-@font-face {
-  font-family: "IBM Plex Serif";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-serif-600.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Source Sans 3";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/source-sans-3.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Source Sans 3";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/source-sans-3.woff2") format("woff2");
-}
-
+/* Civic Ledger components. One token system (unslop polish,
+   18 Dec 2026): fonts and colours are defined once in App.css
+   :root; this file only aliases them for the kit's names and
+   keeps the component rules. No duplicate @font-face here. */
 .civic-ledger {
-  --paper: #f7f5ef;
-  --bottle: #173f35;
-  --vermilion: #ae402b;
-  --accent-hover: #923422;
-  --accent-active: #772819;
-  --muted: #50645c;
-  --rule: #b7bfb5;
-  --control-line: #738278;
-  --wash: #e8ebe2;
-  --error: #842735;
-  --white: #fff;
+  --accent-hover: var(--bottle-2);
+  --accent-active: var(--bottle-2);
+  --rule: var(--line);
+  --wash: var(--paper-2);
+  --error: var(--bad);
   --step: 4px;
   --gap: 8px;
   --inset: 16px;
   --section: 32px;
   --corner: 10px;
-  --display: "IBM Plex Serif", Georgia, serif;
-  --body: "Source Sans 3", "Segoe UI", sans-serif;
+  --display: var(--serif);
+  --body: var(--sans);
   font: 400 1rem/1.5 var(--body);
-  color: var(--bottle);
+  color: var(--ink);
   background: transparent;
-  color-scheme: light;
 }
 .civic-ledger *, .civic-ledger *::before, .civic-ledger *::after { box-sizing: border-box; }
 .civic-ledger .ledger-card {
   margin: 0;
   padding: 22px;
-  background: var(--card, #fff);
-  border: 1px solid var(--line, #ddd6c6);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(23,63,53,.06), 0 8px 24px -12px rgba(23,63,53,.18);
+  box-shadow: var(--shadow);
   margin-block-end: 16px;
   overflow-wrap: anywhere;
 }
 .civic-ledger .ledger-title {
   margin: 0 0 var(--inset);
-  color: var(--bottle);
+  color: var(--heading);
   font: 600 1.3rem/1.25 var(--display);
 }
 .civic-ledger .ledger-button, .civic-ledger .ledger-nav-item {
@@ -75,17 +46,17 @@
 .civic-ledger .ledger-button {
   background: var(--bottle);
   border: 1px solid transparent;
-  color: var(--white);
+  color: var(--on-bottle);
 }
-.civic-ledger .ledger-button:hover:enabled { background: #0f2e27; }
-.civic-ledger .ledger-button:active:enabled { background: #0f2e27; }
+.civic-ledger .ledger-button:hover:enabled { background: var(--bottle-2); }
+.civic-ledger .ledger-button:active:enabled { background: var(--bottle-2); }
 .civic-ledger .ledger-button[data-variant="secondary"] {
   background: transparent;
-  color: var(--bottle);
+  color: var(--link);
   border-color: var(--control-line);
 }
 .civic-ledger .ledger-button[data-variant="secondary"]:hover:enabled { background: var(--wash); }
-.civic-ledger .ledger-button[data-variant="secondary"]:active:enabled { color: var(--white); background: var(--bottle); }
+.civic-ledger .ledger-button[data-variant="secondary"]:active:enabled { color: var(--on-bottle); background: var(--bottle); }
 .civic-ledger .ledger-button:disabled, .civic-ledger .ledger-control:disabled {
   color: var(--muted);
   background: var(--wash);
@@ -101,8 +72,8 @@
   padding: var(--gap) 12px;
   border: 1.5px solid var(--control-line);
   border-radius: var(--corner);
-  background: var(--card, #fff);
-  color: var(--ink, #1c2420);
+  background: var(--card);
+  color: var(--ink);
   font: inherit;
 }
 .civic-ledger textarea.ledger-control { min-height: 112px; resize: vertical; }
@@ -119,20 +90,20 @@
   background: var(--bottle);
 }
 .civic-ledger .ledger-nav-item {
-  color: var(--paper);
+  color: var(--on-bottle);
   background: transparent;
   border: 1px solid transparent;
 }
 .civic-ledger .ledger-nav-item:hover { text-decoration: underline; }
 .civic-ledger .ledger-nav-item[aria-current="page"], .civic-ledger .ledger-nav-item:active {
-  background: var(--paper);
-  color: var(--bottle);
+  background: var(--on-bottle);
+  color: var(--panel);
 }
 .civic-ledger :is(.ledger-nav-item, .ledger-control, .ledger-button):focus-visible {
   outline: 2px solid var(--bottle);
   outline-offset: 2px;
 }
-.civic-ledger .ledger-nav-item:focus-visible { outline-color: var(--paper); }
+.civic-ledger .ledger-nav-item:focus-visible { outline-color: var(--on-bottle); }
 
 /* Local addition for the CivicFix tracking screen masthead — same
    tokens as the kit, so the CF monogram sits on the Ledger masthead. */
@@ -147,15 +118,10 @@
 .civic-ledger .ledger-masthead img { width: 48px; height: 48px; object-fit: contain; }
 .civic-ledger .ledger-masthead-title {
   margin: 0;
-  color: var(--bottle);
+  color: var(--heading);
   font: 600 1.25rem/1.2 var(--display);
 }
 .civic-ledger .ledger-masthead-sub { margin: 0; color: var(--muted); font-size: .9375rem; }
 
-html[data-theme="night"] .civic-ledger {
-  --paper: #101613; --bottle: #ede9dc; --muted: #a9b4a8;
-  --rule: #2c3831; --control-line: #46554c; --wash: #1a211d;
-  --error: #f0a08c; color-scheme: dark;
-}
-html[data-theme="night"] .civic-ledger .ledger-button { background: #2e7d63; color: #fff; }
-html[data-theme="night"] .civic-ledger .ledger-button[data-variant="secondary"] { color: #8fd0ae; }
+html[data-theme="night"] .civic-ledger .ledger-button { background: var(--bottle); color: var(--on-bottle); }
+html[data-theme="night"] .civic-ledger .ledger-button[data-variant="secondary"] { color: var(--link); }

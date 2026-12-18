@@ -252,7 +252,7 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
   const oldestOpen = [...open].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).slice(0, 5)
   const queueTop = [...open].sort((a, b) => b.priorityScore - a.priorityScore || String(a.createdAt).localeCompare(String(b.createdAt))).slice(0, 8)
   const catEntries = stats ? Object.entries(stats.byCategory).filter(([, v]) => v > 0) : []
-  const DONUT_COLORS = ['#173f35', '#b98a2f', '#2456a6', '#ae402b', '#2e7d63', '#6b5b95']
+  const DONUT_COLORS = ['#173f35', '#b98a2f', '#2456a6', '#ae402b', '#2e7d63', '#4a554f']
   let donutAcc = 0
   const donutSegs = catEntries.map(([k, v], i) => {
     const frac = total ? v / total : 0
@@ -300,7 +300,7 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
         <>
           <section className="hero" aria-label="Operations overview">
             <div>
-              <h1>{urdu ? 'آپریشنز کا جائزہ' : `Operations overview${firstName ? `, ${firstName}` : ''}`}</h1>
+              <h1>{urdu ? <span lang="ur" dir="rtl">آپریشنز کا جائزہ</span> : `Operations overview${firstName ? `, ${firstName}` : ''}`}</h1>
               <p>Every open case in the city ledger — what needs review, what is ageing, and who carries the load.</p>
               <p className="urdu-line" dir="rtl" lang="ur">آپ کی شکایت، ہماری ذمہ داری</p>
               <div className="cta">
@@ -317,10 +317,10 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
 
           {stats ? (
             <div className="stat-grid">
-              <div className="stat kpi-accent"><div className="label"><span>{urdu ? 'کل شکایات' : 'Total complaints'}</span></div><strong>{stats.totalComplaints}</strong><span className="sub">all time</span></div>
-              <div className="stat kpi-accent green"><div className="label"><span>{urdu ? 'حل شدہ' : 'Resolved'}</span><span className="delta">{resolutionRate(stats)}%</span></div><strong>{stats.resolvedComplaints}</strong><span className="sub">resolution rate, all time</span><div className="mini-bar"><span style={{ width: `${resolutionRate(stats)}%` }} /></div></div>
-              <div className="stat kpi-accent"><div className="label"><span>{urdu ? 'زیر التوا' : 'Pending'}</span></div><strong>{stats.pendingComplaints}</strong><span className="sub">{inProgress} in progress now</span></div>
-              <div className="stat kpi-accent red"><div className="label"><span>{urdu ? 'زیادہ ترجیح' : 'High-priority open'}</span></div><strong>{highPriorityOpen}</strong><span className="sub">P4–P5, not resolved or rejected</span></div>
+              <div className="stat kpi-accent"><div className="label"><span>{urdu ? <span lang="ur" dir="rtl">کل شکایات</span> : 'Total complaints'}</span></div><strong>{stats.totalComplaints}</strong><span className="sub">all time</span></div>
+              <div className="stat kpi-accent green"><div className="label"><span>{urdu ? <span lang="ur" dir="rtl">حل شدہ</span> : 'Resolved'}</span><span className="delta">{resolutionRate(stats)}%</span></div><strong>{stats.resolvedComplaints}</strong><span className="sub">resolution rate, all time</span><div className="mini-bar"><span style={{ width: `${resolutionRate(stats)}%` }} /></div></div>
+              <div className="stat kpi-accent"><div className="label"><span>{urdu ? <span lang="ur" dir="rtl">زیر التوا</span> : 'Pending'}</span></div><strong>{stats.pendingComplaints}</strong><span className="sub">{inProgress} in progress now</span></div>
+              <div className="stat kpi-accent red"><div className="label"><span>{urdu ? <span lang="ur" dir="rtl">زیادہ ترجیح</span> : 'High-priority open'}</span></div><strong>{highPriorityOpen}</strong><span className="sub">P4–P5, not resolved or rejected</span></div>
             </div>
           ) : loading ? skeleton : (
             <EmptyState stamp title="Statistics unavailable" hint="Check the connection and refresh the page." />
@@ -403,7 +403,7 @@ export default function AdminPage({ currentUser, users, areas = [], onUsersChang
                             strokeDashoffset={25 - seg.start * 100} />
                         ))}
                         <text x="21" y="20.5" textAnchor="middle" className="donut-center">{total}</text>
-                        <text x="21" y="25.5" textAnchor="middle" className="donut-sub">TOTAL</text>
+                        <text x="21" y="25.5" textAnchor="middle" className="donut-sub">Total</text>
                       </svg>
                     </div>
                     <ul className="legend">

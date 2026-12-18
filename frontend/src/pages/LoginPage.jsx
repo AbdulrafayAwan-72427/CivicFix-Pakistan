@@ -72,8 +72,8 @@ export default function LoginPage({ onLoggedIn }) {
           <div className="brand">
             <div className="seal" aria-hidden="true">CF</div>
             <div>
-              <div className="brand-title" style={{ color: '#f5f1e6' }}>CivicFix Pakistan</div>
-              <p style={{ color: '#93ac97' }}>Municipal Complaints</p>
+              <div className="brand-title">CivicFix Pakistan</div>
+              <p>Municipal complaints</p>
             </div>
           </div>
           <h1>Your city, your record.</h1>
@@ -84,6 +84,11 @@ export default function LoginPage({ onLoggedIn }) {
             <li>{check}<span>Status history and notes on the record, nothing hidden</span></li>
             <li>{check}<span>Track by code any time, even without logging in</span></li>
           </ul>
+          <p className="coverage">
+            Demo service for selected areas of Lahore and Islamabad: Gulberg, Model Town,
+            Johar Town, DHA Phase 5 and Faisal Town in Lahore; Bahria Town, DHA, F-7, F-8
+            and E-7 in Islamabad. This is a demonstration, not an official government service.
+          </p>
         </section>
         <div className="login-form-side">
       <div className="card login-card">
@@ -127,7 +132,7 @@ export default function LoginPage({ onLoggedIn }) {
           )}
         </p>
       </div>
-        <div className="card login-card" style={{ marginTop: 16 }}>
+        <div className="card login-card track-card" style={{ marginTop: 16 }}>
           <h2 style={{ margin: '8px 0 4px' }}>Track a complaint</h2>
           <p className="small" style={{ marginTop: 0 }}>
             Have a tracking code? Check its status here — no account or login needed.
