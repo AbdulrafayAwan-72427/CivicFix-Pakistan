@@ -109,7 +109,12 @@ category. It is a portfolio demo, not a production deployment.
 - Admin operations centre: KPI cards, charts by area and
   category, oldest open cases with their real age in days,
   team workload, recent activity, and a priority work queue
-- Night mode and Urdu labels for main headings, from the header
+- Night mode and Urdu labels for main headings, from the header;
+  Urdu renders in self-hosted Noto Nastaliq Urdu (loaded only
+  when Urdu text is shown), with correct right-to-left spans
+- One design-token system drives every colour on every page;
+  the public login page states the demo coverage areas and that
+  this is a demonstration, not an official government service
 - Accessible by default: status is never shown by colour alone,
   touch targets are at least 44px, keyboard focus is visible,
   and reduced-motion preferences are respected
