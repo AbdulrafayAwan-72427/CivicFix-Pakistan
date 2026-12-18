@@ -176,8 +176,8 @@ export default function App() {
   // Header search jumps to the real list search on this role's page
   // and focuses it — it is a shortcut, not a separate search page.
   function jumpToSearch() {
-    const target = tab === 'citizen' ? 'my-complaints-card' : tab === 'staff' ? 'active-complaints-card' : null
-    if (target) goTo(target, tab === 'citizen' ? 'mine' : 'active')
+    if (tab === 'admin') goAdminSection('complaints', 'complaints')
+    else goTo(tab === 'citizen' ? 'my-complaints-card' : 'active-complaints-card', tab === 'citizen' ? 'mine' : 'active')
     setTimeout(() => document.querySelector('.search-input')?.focus(), 450)
   }
   useEffect(() => {
@@ -223,7 +223,7 @@ export default function App() {
             <div className="seal" aria-hidden="true">CF</div>
             <div>
               <div className="brand-title">CivicFix Pakistan</div>
-              <p>Municipal Complaints</p>
+              <p>Municipal complaints</p>
             </div>
           </div>
           <button type="button" className="header-search" onClick={jumpToSearch} aria-label="Search complaints">
@@ -239,7 +239,7 @@ export default function App() {
           <button type="button" className="icon-btn" style={{ width: 'auto', padding: '0 14px' }}
             onClick={() => setUrdu((u) => !u)} aria-pressed={urdu}
             aria-label={urdu ? 'Show English labels' : 'Show Urdu labels'}>
-            {urdu ? 'EN' : 'اردو'}
+            {urdu ? 'EN' : <span lang="ur" dir="rtl">اردو</span>}
           </button>
           <div className="avatar" title={`${currentUser.fullName} (${currentUser.role})`} aria-label={`Logged in as ${currentUser.fullName}, ${currentUser.role}`}>
             {initials(currentUser.fullName)}
@@ -269,8 +269,6 @@ export default function App() {
               {navBtn('team', 'team', 'Team', () => goAdminSection('team', 'team'))}
               {navBtn('actions', 'undo', 'Admin actions', () => goAdminSection('actions', 'actions'))}
             </>)}
-            {apiOk === true && <span className="pill ok api-pill"><span className="dot" /> API connected</span>}
-            {apiOk === false && <span className="pill bad api-pill"><span className="dot" /> API not reachable</span>}
           </div>
         </nav>
       </header>
@@ -311,20 +309,22 @@ export default function App() {
               <div className="seal" aria-hidden="true">CF</div>
               <div>
                 <div className="brand-title">CivicFix Pakistan</div>
-                <p>Municipal Complaints</p>
+                <p>Municipal complaints</p>
               </div>
             </div>
             <p style={{ fontSize: '.95rem', maxWidth: 340, margin: 0 }}>
               A citizen record, kept honestly. Report, track, and verify — every step on the ledger.
             </p>
-            <p dir="rtl" lang="ur" style={{ color: '#ead9a8', marginTop: 12, textAlign: 'left' }}>آپ کی شکایت، ہماری ذمہ داری</p>
+            <p dir="rtl" lang="ur" style={{ color: 'var(--gold-soft)', marginTop: 12, textAlign: 'left' }}>آپ کی شکایت، ہماری ذمہ داری</p>
           </div>
+          {tab === 'citizen' && (
           <nav aria-label="Citizen">
             <h3>Citizen</h3>
-            <button type="button" onClick={() => tab === 'citizen' && goTo('submit-card', 'submit')}>Submit a complaint</button>
-            <button type="button" onClick={() => tab === 'citizen' && goTo('track-card', 'track')}>Track by code</button>
-            <button type="button" onClick={() => tab === 'citizen' && goTo('my-complaints-card', 'mine')}>My complaints</button>
+            <button type="button" onClick={() => goTo('submit-card', 'submit')}>Submit a complaint</button>
+            <button type="button" onClick={() => goTo('track-card', 'track')}>Track by code</button>
+            <button type="button" onClick={() => goTo('my-complaints-card', 'mine')}>My complaints</button>
           </nav>
+          )}
           <nav aria-label="Workspace">
             <h3>Workspace</h3>
             <button type="button" onClick={() => goTo(null, 'home')}>{page.title}</button>
@@ -335,13 +335,13 @@ export default function App() {
           <nav aria-label="Account">
             <h3>Account</h3>
             <button type="button" onClick={() => setNight((n) => !n)}>{night ? 'Day mode' : 'Night mode'}</button>
-            <button type="button" onClick={() => setUrdu((u) => !u)}>{urdu ? 'English labels' : 'اردو labels'}</button>
+            <button type="button" onClick={() => setUrdu((u) => !u)}>{urdu ? 'English labels' : <><span lang="ur" dir="rtl">اردو</span> labels</>}</button>
             <button type="button" onClick={logout}>Log out</button>
           </nav>
         </div>
         <div className="base">
           <span>© 2026 CivicFix Pakistan</span>
-          <span>WCAG AA contrast · 44px targets · keyboard friendly · reduced-motion respected</span>
+          <span>44px targets, keyboard friendly, reduced-motion respected</span>
         </div>
       </footer>
     </div>

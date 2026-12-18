@@ -65,7 +65,7 @@ export default function StaffPage({ currentUser = null, areas = [], users = [], 
 
       <section className="hero" aria-label="Staff work queue">
         <div>
-          <h1>{urdu ? 'آپ کی ورک قطار' : `Your work queue${firstName ? `, ${firstName}` : ''}`}</h1>
+          <h1>{urdu ? <span lang="ur" dir="rtl">آپ کی ورک قطار</span> : `Your work queue${firstName ? `, ${firstName}` : ''}`}</h1>
           <p>Oldest first, highest priority flagged. Open a record to post field notes and follow its history.</p>
           <p className="urdu-line" dir="rtl" lang="ur">آپ کی شکایت، ہماری ذمہ داری</p>
           <div className="cta">
@@ -81,10 +81,10 @@ export default function StaffPage({ currentUser = null, areas = [], users = [], 
       </section>
 
       <div className="stat-grid">
-        <div className="stat kpi-accent"><div className="label"><span>{urdu ? 'قطار میں' : 'In the queue'}</span></div><strong>{queue.length}</strong><span className="sub">waiting, oldest first</span></div>
-        <div className="stat kpi-accent green"><div className="label"><span>{urdu ? 'میرے سپرد' : 'Assigned to you'}</span></div><strong>{mine ?? '—'}</strong><span className="sub">{mine === null ? 'assignment list unavailable' : 'from your admin'}</span></div>
-        <div className="stat kpi-accent"><div className="label"><span>{urdu ? 'فعال شکایات' : 'Active complaints'}</span></div><strong>{active.length}</strong><span className="sub">not resolved or rejected</span></div>
-        <div className="stat kpi-accent red"><div className="label"><span>{urdu ? 'زیادہ ترجیح' : 'High priority'}</span></div><strong>{highPriority}</strong><span className="sub">P4–P5 still open</span></div>
+        <div className="stat kpi-accent"><div className="label"><span>{urdu ? <span lang="ur" dir="rtl">قطار میں</span> : 'In the queue'}</span></div><strong>{queue.length}</strong><span className="sub">waiting, oldest first</span></div>
+        <div className="stat kpi-accent green"><div className="label"><span>{urdu ? <span lang="ur" dir="rtl">میرے سپرد</span> : 'Assigned to you'}</span></div><strong>{mine ?? '—'}</strong><span className="sub">{mine === null ? 'assignment list unavailable' : 'from your admin'}</span></div>
+        <div className="stat kpi-accent"><div className="label"><span>{urdu ? <span lang="ur" dir="rtl">فعال شکایات</span> : 'Active complaints'}</span></div><strong>{active.length}</strong><span className="sub">not resolved or rejected</span></div>
+        <div className="stat kpi-accent red"><div className="label"><span>{urdu ? <span lang="ur" dir="rtl">زیادہ ترجیح</span> : 'High priority'}</span></div><strong>{highPriority}</strong><span className="sub">P4–P5 still open</span></div>
       </div>
 
       <div className="card mb-16" id="my-assignments-card">

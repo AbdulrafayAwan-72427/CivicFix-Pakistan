@@ -253,14 +253,14 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
       <section className="hero">
         <div>
           <h1>Assalam-o-Alaikum, {firstName}. Your city, your record.</h1>
-          <p>{urdu ? UR.heroSub : 'Report a problem, get a tracking code, and watch every step — received to resolved.'}</p>
+          <p>{urdu ? <span lang="ur" dir="rtl">{UR.heroSub}</span> : 'Report a problem, get a tracking code, and watch every step — received to resolved.'}</p>
           <p className="urdu-line" dir="rtl" lang="ur">آپ کی شکایت، ہماری ذمہ داری</p>
           <div className="cta">
             <button type="button" className="btn light" onClick={() => document.getElementById('submit-card')?.scrollIntoView({ behavior: 'smooth' })}>
-              {urdu ? UR.submit : 'Submit a Complaint'}
+              {urdu ? <span lang="ur" dir="rtl">{UR.submit}</span> : 'Submit a complaint'}
             </button>
             <button type="button" className="btn outline" onClick={() => document.getElementById('track-card')?.scrollIntoView({ behavior: 'smooth' })}>
-              {urdu ? UR.track : 'Track by Code'}
+              {urdu ? <span lang="ur" dir="rtl">{UR.track}</span> : 'Track by code'}
             </button>
           </div>
         </div>
@@ -286,22 +286,22 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
 
       <section className="stat-grid" aria-label="Your summary">
         <div className="stat">
-          <div className="label"><span>{urdu ? UR.total : 'Total filed'}</span></div>
+          <div className="label">{urdu ? <span lang="ur" dir="rtl">{UR.total}</span> : 'Total filed'}</div>
           <strong>{mine.length}</strong><span className="sub">complaints on your record</span>
           <div className="mini-bar"><span style={{ width: mine.length ? '100%' : '0%' }} /></div>
         </div>
         <div className="stat">
-          <div className="label"><span>{urdu ? UR.open : 'In progress'}</span></div>
+          <div className="label">{urdu ? <span lang="ur" dir="rtl">{UR.open}</span> : 'In progress'}</div>
           <strong>{myOpen.length}</strong><span className="sub">waiting on the city</span>
           <div className="mini-bar"><span style={{ width: mine.length ? `${(myOpen.length / mine.length) * 100}%` : '0%' }} /></div>
         </div>
         <div className="stat">
-          <div className="label"><span>{urdu ? UR.resolved : 'Resolved'}</span></div>
+          <div className="label">{urdu ? <span lang="ur" dir="rtl">{UR.resolved}</span> : 'Resolved'}</div>
           <strong>{myResolved.length}</strong><span className="sub">closed with a fix</span>
           <div className="mini-bar"><span style={{ width: `${resolutionRate}%` }} /></div>
         </div>
         <div className="stat">
-          <div className="label"><span>{urdu ? UR.rate : 'Resolution rate'}</span></div>
+          <div className="label">{urdu ? <span lang="ur" dir="rtl">{UR.rate}</span> : 'Resolution rate'}</div>
           <strong>{mine.length ? `${resolutionRate}%` : '—'}</strong>
           <span className="sub">{mine.length ? 'of your complaints resolved' : 'file your first complaint'}</span>
           <div className="mini-bar"><span style={{ width: `${resolutionRate}%` }} /></div>
@@ -311,7 +311,7 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
       <div className="grid-2">
         <div className="col">
           <section className="card civic-ledger" id="submit-card" aria-labelledby="submit-h">
-            <h2 id="submit-h">{urdu ? UR.submit : 'Submit a complaint'}</h2>
+            <h2 id="submit-h">{urdu ? <span lang="ur" dir="rtl">{UR.submit}</span> : 'Submit a complaint'}</h2>
             <p className="hint">Pin the place, add a photo, done. You will get a tracking code when you submit. Fields marked (required) must be filled.</p>
             {errorList.length > 0 && (
               <div className="err-summary" role="alert" id="submit-error-summary" tabIndex={-1}>
@@ -411,14 +411,14 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
 
         <div className="col">
           <section className="card civic-ledger" id="track-card" aria-labelledby="track-h">
-            <h2 id="track-h">{urdu ? UR.track : 'Track a complaint'}</h2>
+            <h2 id="track-h">{urdu ? <span lang="ur" dir="rtl">{UR.track}</span> : 'Track a complaint'}</h2>
             <p className="hint">Enter the code you received when you submitted your report. No login needed for the public lookup.</p>
             <form onSubmit={track}>
               <LedgerField
                 label="Tracking code"
-                hint="Codes look like CFX-102."
+                hint="Codes look like CFX-AB12CD."
                 id="ledger-track-code"
-                placeholder="e.g. CFX-102"
+                placeholder="e.g. CFX-AB12CD"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 error={trackError}
@@ -482,7 +482,7 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
           </section>
 
           <section className="card" aria-labelledby="before-h">
-            <h2 id="before-h">Before You Start</h2>
+            <h2 id="before-h">Before you start</h2>
             <p className="hint">Having these ready makes your complaint move faster.</p>
             <ul className="checklist">
               {[
@@ -498,7 +498,7 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
             </ul>
           </section>
           <section className="card" aria-labelledby="how-h">
-          <h2 id="how-h">How CivicFix Works</h2>
+          <h2 id="how-h">How CivicFix works</h2>
           <p className="hint">Four steps, every one written in the ledger.</p>
           <div className="steps-4" style={{ gridTemplateColumns: '1fr 1fr', gap: '16px 6px' }}>
             {[
@@ -519,7 +519,7 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
 
       <section className="card" id="my-complaints-card" aria-labelledby="mine-h" style={{ padding: 0, overflow: 'hidden' }}>
         <div className="card-head" style={{ padding: '19px 22px 13px' }}>
-          <h2 id="mine-h">{urdu ? UR.mine : 'My complaints'}</h2>
+          <h2 id="mine-h">{urdu ? <span lang="ur" dir="rtl">{UR.mine}</span> : 'My complaints'}</h2>
           <div className="refresh-row">
             <input className="search-input" placeholder="Search my complaints…" aria-label="Search my complaints"
               value={mineSearchInput} onChange={(e) => setMineSearchInput(e.target.value)} />
@@ -610,7 +610,7 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
 
       <div className="grid-2">
         <section className="card" aria-labelledby="faq-h">
-          <h2 id="faq-h">Common Questions</h2>
+          <h2 id="faq-h">Common questions</h2>
           <p className="hint">Straight answers, no office rounds.</p>
           <details>
             <summary>How do I follow my complaint?</summary>
@@ -631,7 +631,7 @@ export default function CitizenPage({ currentUser, areas, users = [], urdu = fal
         </section>
       {myResolved.length > 0 && (
         <section className="card" aria-labelledby="recent-h">
-          <h2 id="recent-h">Recently Resolved on Your Record</h2>
+          <h2 id="recent-h">Recently resolved on your record</h2>
           <p className="hint">Your closed complaints, newest first.</p>
           <ul className="resolved-list">
             {[...myResolved]
