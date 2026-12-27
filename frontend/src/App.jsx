@@ -94,7 +94,7 @@ export default function App() {
     load()
   }, [])
 
-  // A token can also die mid-session (24-hour expiry, or logged
+  // A token can also die mid-session (30-day expiry, or logged
   // out elsewhere). api.js fires this event on any 401, so the
   // app returns to the login page instead of erroring on every
   // action until the next refresh.

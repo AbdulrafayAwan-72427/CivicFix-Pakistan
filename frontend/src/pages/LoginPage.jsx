@@ -7,7 +7,11 @@ import { get, post, setAuthToken } from '../api.js'
 export default function LoginPage({ onLoggedIn }) {
   const [mode, setMode] = useState('login') // 'login' | 'register'
   const [fullName, setFullName] = useState('')
-  const [email, setEmail] = useState('')
+  // Remember the last email used on this device (email only, never
+  // the password) so returning users do not retype it (27 Dec 2026).
+  const [email, setEmail] = useState(() => {
+    try { return localStorage.getItem('civicfix_last_email') || '' } catch { return '' }
+  })
   const [password, setPassword] = useState('')
   const [areas, setAreas] = useState([])
   const [areaId, setAreaId] = useState(1)
@@ -37,6 +41,19 @@ export default function LoginPage({ onLoggedIn }) {
         : { fullName, email, password, areaId }
       const result = await post(endpoint, body)
       setAuthToken(result.token)
+      try { localStorage.setItem('civicfix_last_email', email.trim()) } catch { /* private mode */ }
+      // This is a single-page app: login does not navigate, so Chrome
+      // often never shows its "Save password?" prompt on its own.
+      // Ask explicitly through the Credential Management API; the
+      // browser still decides and the user still confirms. The
+      // password goes to the browser's password manager only — it
+      // is never stored by this app.
+      try {
+        if (window.PasswordCredential && navigator.credentials?.store) {
+          const cred = new window.PasswordCredential({ id: email.trim(), password, name: result.user?.fullName || email.trim() })
+          await navigator.credentials.store(cred)
+        }
+      } catch { /* user declined or browser unsupported — login already succeeded */ }
       onLoggedIn(result.user)
     } catch (err) {
       setError(err.message)
@@ -101,14 +118,14 @@ export default function LoginPage({ onLoggedIn }) {
         <form onSubmit={submit} className="form-grid">
           {mode === 'register' && (
             <label>Full name
-              <input autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} required placeholder="e.g. Ali Khan" />
+              <input id="fullName" name="fullName" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} required placeholder="e.g. Ali Khan" />
             </label>
           )}
           <label>Email
-            <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" />
+            <input id="email" name="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" />
           </label>
           <label>Password
-            <input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} placeholder={mode === 'login' ? 'Your password' : 'At least 6 characters'} />
+            <input id="password" name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} placeholder={mode === 'login' ? 'Your password' : 'At least 6 characters'} />
           </label>
           {mode === 'register' && (
             <label>Area

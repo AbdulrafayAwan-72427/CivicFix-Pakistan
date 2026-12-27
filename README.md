@@ -95,7 +95,9 @@ category. It is a portfolio demo, not a production deployment.
 **Accounts and security**
 - Real login with email and password; passwords are stored salted
   and hashed, never in plain text
-- Login tokens expire after 24 hours; logging out ends the session
+- Login tokens expire after 30 days; logging out ends the session
+  immediately. The login page remembers your email for next time
+  and lets the browser save your password
 - Each role sees only its own tools — citizens can't reach admin
   pages, and staff can't manage users
 

@@ -82,7 +82,7 @@ signed-URL or cookie change, not a one-line fix.
   says assignments are not recorded there. A unified audit log is
   still open.
 - **Sessions:** tokens are random strings in the `sessions` table,
-  24-hour expiry, checked on every request (`expires_at >
+  30-day expiry, checked on every request (`expires_at >
   datetime('now')`). Logout deletes the token. Disabling a user
   deletes **all** their sessions and the session check also requires
   `is_active = 1`, so a live token dies immediately on disable —

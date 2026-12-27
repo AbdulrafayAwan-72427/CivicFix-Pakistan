@@ -18,7 +18,7 @@
 // "Authorization: Bearer <token>"; the C++ server looks the token
 // up in the sessions table and enforces the stored role
 // server-side. No user id or role from the browser is trusted.
-// Tokens expire after 24 hours; logging out deletes the token
+// Tokens expire after 30 days; logging out deletes the token
 // on the server and here.
 const TOKEN_KEY = 'civicfix_token'
 export function getAuthToken() { return localStorage.getItem(TOKEN_KEY) }

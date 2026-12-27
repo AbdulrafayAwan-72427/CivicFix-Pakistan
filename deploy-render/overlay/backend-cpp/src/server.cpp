@@ -765,8 +765,13 @@ static void clearFailedLogins(const std::string& email) {
     g_failedLogins.erase(email);
 }
 
-static std::string expiryIn24h() {
-    std::time_t t = std::time(nullptr) + 24 * 3600;
+// Session length (27 Dec 2026): 30 days, not 24 hours. A 24-hour
+// expiry logged people out every day, which read as "the site does
+// not remember my account". Logging out still deletes the session
+// immediately, and disabling a user or resetting a password still
+// deletes all of that user's sessions.
+static std::string sessionExpiry() {
+    std::time_t t = std::time(nullptr) + 30 * 24 * 3600;
     char buf[32];
     std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", std::gmtime(&t));
     return std::string(buf);
@@ -954,7 +959,7 @@ static Response handleRequest(Database& db, const std::string& method,
         User created;
         if (!db.getUserByEmail(u.email, created)) return {500, errorJson("Account created but could not be read back")};
         std::string token = randomHex(32);
-        if (!db.createSession(created.id, token, expiryIn24h())) return {500, errorJson("Could not start session")};
+        if (!db.createSession(created.id, token, sessionExpiry())) return {500, errorJson("Could not start session")};
         return {201, "{\"user\":" + userJson(created) + ",\"token\":" + jsonStr(token) + "}"};
     }
     if (p.size() == 3 && p[0] == "api" && p[1] == "auth" && p[2] == "login") {
@@ -986,7 +991,7 @@ static Response handleRequest(Database& db, const std::string& method,
         if (isLegacyHash(u.passwordHash))
             db.setUserPasswordHash(u.id, hashPassword(password));
         std::string token = randomHex(32);
-        if (!db.createSession(u.id, token, expiryIn24h())) return {500, errorJson("Could not start session")};
+        if (!db.createSession(u.id, token, sessionExpiry())) return {500, errorJson("Could not start session")};
         return {200, "{\"user\":" + userJson(u) + ",\"token\":" + jsonStr(token) + "}"};
     }
     if (p.size() == 3 && p[0] == "api" && p[1] == "auth" && p[2] == "me") {

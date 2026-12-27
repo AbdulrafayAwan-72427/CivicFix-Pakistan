@@ -34,7 +34,7 @@ Trade-offs to know for the viva:
   are still accepted, and a successful login upgrades them to the
   iterated format automatically. Every later request sends
   `Authorization: Bearer <token>`; the server looks the token up
-  in the `sessions` table (24-hour expiry) and checks the stored
+  in the `sessions` table (30-day expiry) and checks the stored
   role. `GET /api/auth/me` returns the logged-in user;
   `POST /api/auth/logout` deletes the session. Seeded users get
   demo passwords on first run after the upgrade: Admin
